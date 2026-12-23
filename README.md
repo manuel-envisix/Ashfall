@@ -1,0 +1,75 @@
+# Ashfall – Die achte Marke
+
+**Spielbarer Prototyp · Richtung A**. Starte mit Node.js 22 oder neuer. Im Git-Checkout zuerst `npm ci`, dann `npm start`. Im fertigen ZIP genügt `node server.cjs`. Öffne http://localhost:3000.
+
+Heb mit **F** die Plane an, gehe mit **W** durchs Tor und sprich rechts mit Lysa. Nimm ihren Auftrag ausdrücklich an. Die goldene Raute auf der Karte zeigt den nächsten Ort. Mit **L** wechselst du den verfolgten Auftrag. **X** setzt den Ballen ab, du kannst ihn am Wagen wieder aufnehmen. Nach der Abgabe kannst du die Jacke sofort oder später mit **B** anziehen.
+
+Es gibt 17 Hauptaufträge und zehn Wahlgeschichten. Die Waffe kommt bei der sechsten Aufgabe, die Klassenwahl nach der zwölften. Bei Lysa nimmt man den Auftrag für den Chor an. Der Ausgang der Geschichte bleibt persönlich. Alte Charaktere behalten ihr freies Spiel. Für die Kampagne über C → Spielstände einen freien Platz wählen.
+
+[Plan und Richtung A](Planung/Richtung-A.md) · [Kampagne](Planung/02_Arbeitsbuch.md)
+
+Alle Laufzeiten sind Ziele. Das Tal ist noch kompakt, viele Handlungen sind als interaktive Dialoge, Wegpunkte und Reihenfolgen umgesetzt. Die Figuren sind eigene prozedural erzeugte Skelettmodelle. Die vier Kämpfe im Chor verwenden noch den bisherigen Kampfablauf. Für die 3D-Qualität und Leistung auf echter Hardware steht eine Abnahme aus.
+
+## Freies Spiel für bestehende Figuren
+
+## Dein erster Tag am Rabenpass
+
+Sprich am Markt mit Wächter Elric und nimm „Wölfe vor dem Tor“ an. Erst danach zählen die Abschüsse. Nördlich des Marktes patrouillieren die Wölfe. Plündere ihre Truhen, bevor du nach spätestens drei Minuten die Beute verlierst. Bei einem Fragezeichen kannst du den Auftrag persönlich abgeben.
+
+Bram und Lysa bieten Aufgaben und Waren an. Wähle im Gespräch „Handeln“. Im Verkaufsfenster kannst du einzelne Gegenstände aus dem Rucksack verkaufen. Angelegte Ausrüstung bleibt geschützt. 100 Silber ergeben 1 Gold. Die Waffen werden je Klasse gespeichert. Rüstung, Stiefel und Umhang nutzen alle Klassen desselben Charakters. Die Anzeige SPS schätzt den Schaden pro Sekunde beim Grundangriff ohne vorübergehende Verstärkungen.
+
+## Lehrstellen und Erkundung
+
+Öffne die Karte mit Umschalt + M und klicke auf einen Ort, um einen Wegpunkt zu setzen. Das rote Kreuz auf der kleinen Karte weist die Richtung. Der Wegpunkt verschwindet beim Erreichen oder beim Neuladen. Mehrere Lehren können unabhängig voneinander abgeschlossen werden. Nach jeder Lehrprobe kostet der Unterricht 8 Silber.
+
+| Person | Wo du sie findest | Was sie anbietet |
+|---|---|---|
+| Bram | Westlicher Marktstand | Nach „Feuer und Eisen“ kannst du deine Klassenwaffe für 22 Silber fertigen und für 15 Silber die Schleiftechnik lernen. |
+| Falk | Westlich des Nordwegs vor dem Steg | Untersuche die Jagdzeichen. Nach der Ausbildung geben gewöhnliche Wölfe zwei Felle. Falk zahlt 5 Silber pro Fell oder zeigt dir, wie du einen Umhang nähst. |
+| Mara | Südviertel östlich der Straße | Sammle Wassersterne am Spiegelsee. Drei Heiltränke kosten danach 4 Silber. Ein einmaliges Elixier erhöht deine Lebenspunkte dauerhaft. |
+| Nero | Südviertel westlich der Straße | Vermesse drei Punkte zwischen Südtor und Nordbogen. Entscheide anschließend zwischen 15 zusätzlichen Lebenspunkten und 35 Silber. Die Wahl bleibt im Spielstand gespeichert. |
+
+## Klassen und Gruppen
+
+Mit H wählst du am Pass eine von sechs Spezialisierungen der Aschenwacht. Die Vorhut kämpft als Eisenwache oder Duellant, der Waldläufer als Langbogen oder Frostjäger, der Zirkel als Feuermagier oder Lichtrufer. Jede Stufe gibt zwei Talentpunkte. Jede Spezialisierung hat eine eigene Verteilung. Die Eisenwache erzeugt mehr Bedrohung und kann Gegner provozieren. Lichtrufer heilen mit 2 das gewählte Gruppenmitglied oder automatisch den schwersten Verwundeten und mit 3 die Gruppe.
+
+Mit O kannst du bis zu vier Mitspieler einladen. Einladungen verfallen nach 30 Sekunden. In der Nähe eines besiegten Gegners erhalten Gruppenmitglieder innerhalb von 30 Metern eigene Beute und Fortschritt für passende angenommene Aufträge. Beginne Gruppennachrichten mit `/p `.
+
+Für „Der versunkene Chor“ bietet Elric vier Aufgaben an. Öffne mit J das Verlies und vereinbare mit deinen Freunden denselben Gruppencode. Beim Eintritt verlässt du die Gruppe im Freien. Der erste Teilnehmer legt fest, ob freie Plätze durch KI-Gefährten besetzt werden. Sie machen Platz für weitere Spieler. Die Gruppe fasst maximal fünf Charaktere. Bezwingt die Wachen, Bruder Veyr, die Zwillinge und Fürst Malrec. Weicht den roten Kreisen aus. Plündert vor dem Verlassen mit J. Wenn der letzte Spieler geht, wird die Instanz geschlossen.
+
+## Steuerung
+
+| Taste | Funktion |
+|---|---|
+| W / S | Vorwärts / rückwärts |
+| A / D und Q / E | Drehen und seitlich laufen |
+| Linke / rechte Maustaste ziehen | Kamera schwenken / Richtung ändern |
+| Beide Maustasten / Mausrad | Laufen / Abstand ändern |
+| Leertaste / Num / Num-Division | Springen / Dauerlauf / Gehen |
+| Tab / Umschalt + Tab | Nächstes / vorheriges Ziel |
+| Links- / Rechtsklick | Auswählen / angreifen oder ansprechen |
+| F / T | Interagieren / automatischer Angriff |
+| Umschalt + Rechtsklick | Truhe vollständig plündern |
+| 1 bis 8 | Angriffe, Fähigkeiten und Heiltrank |
+| 9 / 0 | Verband / Heimkehr, außerhalb des Kampfes stehen bleiben |
+| Tasten rechts neben 0 | Gegnernamen / Reiselaterne |
+| F8 / V | Reisemodus / Gegnernamen |
+| C / B / L | Charakter / Rucksack / Tagebuch |
+| M / Umschalt + M | Talente / Karte |
+| H / J / O | Klassen / Verlies / Gruppe |
+| F2 bis F6 / G | Heilziel auswählen / Angriffsziel übernehmen |
+| Eingabe / F1 / Esc | Chat / Hilfe / Abbruch oder Menü |
+
+Ziehe Fähigkeiten auf andere Plätze der Aktionsleiste, um sie zu tauschen. Unter Esc kannst du die Belegung zurücksetzen und zwischen Bergland und Klötzchenlandschaft wechseln. Ein Landschaftswechsel lädt das Spiel neu. Die Wasserfälle und der See gehören zum Bergland.
+
+## Stand des Prototyps
+
+Der Rabenpass ist ein begrenztes Gebiet. Gebäude haben einfache Kollisionsflächen. Viele Dekorationen sind durchlässig. Die Festung am Horizont ist Kulisse. Die Menüs pausieren das Spiel nicht. Spielstände liegen im Browser und sind an die jeweilige Adresse gebunden. Nach dem Neuladen beginnt der Charakter wieder am Markt. Der Server steuert Gegner, Gruppen und Instanzen, vertraut aber den Angaben der Clients zu Bewegung, Leben und Schaden. Es gibt keine Konten oder zentrale Datenbank. Nutze den Server nur in vertrauenswürdigen Netzwerken.
+
+## Entwicklung und Quellen
+
+Mit `npm ci` die Entwicklungswerkzeuge installieren. `npm start` baut und startet das Spiel. Nach Änderungen am Client reicht `npm run build`. Änderungen an server.cjs und roles.json benötigen einen Serverneustart. Bei laufendem Server auf Port 3000 prüfen `npm test`, `node mark-test.cjs` und `node view-test.cjs` die Spielabläufe. Die Browserprüfungen erwarten Chromium unter /usr/bin/chromium, steuern die Figur teilweise direkt und rendern ausgewählte Bilder.
+
+Die Lizenzen für Three.js und Cinzel liegen im Verzeichnis licenses. Die eingefärbten Symbole von [Game-icons.net](https://game-icons.net/) stammen von Lorc, Delapouite, John Colburn und weiteren Mitwirkenden über react-icons und stehen unter [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Die Auswahl ist in icons.json gespeichert. Die [Texturen von Poly Haven](licenses/PolyHaven.md) sind CC0.
+
+Als Gestaltungsreferenzen dienten die Nutzerbilder, die [Steam-Bilder zu Gothic II](https://store.steampowered.com/app/39510/) und die [Beschreibung von Spielwelt und Entwicklungssystem](https://de.wikipedia.org/wiki/Gothic_II). Die Referenzbilder sind nicht Bestandteil des Spiels.

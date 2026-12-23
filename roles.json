@@ -1,0 +1,62 @@
+[
+  {
+    "order": "Vorhut",
+    "name": "Eisenwache",
+    "role": "Beschützer",
+    "icon": "ShieldBash",
+    "color": "#a32525",
+    "range": 4,
+    "power": 1,
+    "blurb": "Schwere Platte und Schild. Mit 3 provozieren, mit 5 blocken."
+  },
+  {
+    "order": "Vorhut",
+    "name": "Duellant",
+    "role": "Nahkampf",
+    "icon": "CrossedSwords",
+    "color": "#b65523",
+    "range": 4,
+    "power": 1.5,
+    "blurb": "Zwei Klingen, Rundumschläge und kräftige Hiebe."
+  },
+  {
+    "order": "Waldläufer",
+    "name": "Langbogen",
+    "role": "Fernkampf",
+    "icon": "BowArrow",
+    "color": "#336544",
+    "range": 27,
+    "power": 1.18,
+    "blurb": "Schieße aus der zweiten Reihe. Pfeilhagel trifft mehrere Gegner."
+  },
+  {
+    "order": "Waldläufer",
+    "name": "Frostjäger",
+    "role": "Fernkampf",
+    "icon": "FrozenArrow",
+    "color": "#28758a",
+    "range": 22,
+    "power": 1.04,
+    "blurb": "Verlangsame deine Gegner mit 3 für sechs Sekunden."
+  },
+  {
+    "order": "Zirkel",
+    "name": "Feuermagier",
+    "role": "Magieschaden",
+    "icon": "Fireball",
+    "color": "#703693",
+    "range": 21,
+    "power": 1.35,
+    "blurb": "Feuerstürme und explosive Geschosse. Hoher Schaden auf mittlere Distanz."
+  },
+  {
+    "order": "Zirkel",
+    "name": "Lichtrufer",
+    "role": "Heiler",
+    "icon": "Healing",
+    "color": "#bb903a",
+    "range": 22,
+    "power": 0.83,
+    "blurb": "Mit 2 heilst du den schwersten Verwundeten, mit 3 die Gruppe. Klicke für gezielte Heilung auf ein Mitglied."
+  }
+]

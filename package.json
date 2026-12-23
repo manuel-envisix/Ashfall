@@ -1,0 +1,25 @@
+{
+  "name": "ashfall",
+  "version": "1.0.0",
+  "description": "A multiplayer fantasy RPG prototype in Ravenwatch Pass",
+  "main": "server.cjs",
+  "scripts": {
+    "test": "node items-test.cjs && node sync.cjs && node check.cjs && node raid-test.cjs && node expansion-test.cjs && node trade-test.cjs && node social-test.cjs",
+    "start": "node build.cjs && node server.cjs",
+    "build": "node build.cjs",
+    "capture": "node test.cjs",
+    "test:hud": "node classic-test.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "react-icons": "^5.7.0",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}

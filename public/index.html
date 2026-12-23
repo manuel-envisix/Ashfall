@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Ashfall • Rabenpass</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="shade"></div>
+    <section id="hud">
+      <button id="player">
+        <div class="frame">
+          <div class="caption">
+            <strong id="name"></strong><small>Vorhut</small>
+          </div>
+          <div class="bar" id="hp"></div>
+          <div class="bar" id="mana"></div>
+        </div>
+        <div id="portrait"></div>
+        <b id="level"></b>
+      </button>
+      <div id="zone">
+        <div class="orn">Rabenpass</div>
+        <div id="region">Die Aschenmark</div>
+      </div>
+      <button id="mini">
+        <canvas id="map" width="300" height="300"></canvas><i>N</i><b>⇧M</b
+        ><span id="clock"></span>
+      </button>
+      <div id="tracker">
+        <button id="qhead">Aufträge <span>−</span></button>
+        <div id="quests"></div>
+      </div>
+      <div id="expedition">
+        <button id="social">Gruppe <em>O</em></button>
+        <button id="classes">Klassen <em>H</em></button
+        ><button id="dungeon">Verlies <em>J</em></button>
+      </div>
+      <div id="buffs"></div>
+      <div id="casting" hidden>
+        <div id="castFill"></div>
+        <strong id="castName"></strong><small id="secs"></small>
+      </div>
+      <div id="swing" hidden></div>
+      <div id="invitation" hidden>
+        <p></p>
+        <button data-answer="accept">Annehmen</button
+        ><button data-answer="decline">Ablehnen</button>
+      </div>
+      <div id="party"></div>
+      <div id="labels"></div>
+      <div id="target"></div>
+      <div id="danger" hidden>Ritual · Verlasse den roten Kreis</div>
+      <div id="notice"></div>
+      <div id="prompt"></div>
+      <div id="chat">
+        <div id="tabs">
+          <button class="active">Allgemein</button><button>Kampf</button>
+        </div>
+        <div id="lines"></div>
+        <input id="say" placeholder="Eingabe zum Schreiben" maxlength="160" />
+      </div>
+      <div id="dock">
+        <div id="actions"></div>
+        <div id="xp"></div>
+      </div>
+      <div id="menus"></div>
+      <div id="tip"></div>
+      <article id="panel" hidden></article>
+    </section>
+    <script src="game.js"></script>
+  </body>
+</html>
