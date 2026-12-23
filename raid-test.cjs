@@ -3,7 +3,7 @@ const WebSocket = require("ws"),
 const delay = (t) => new Promise((r) => setTimeout(r, t));
 let sockets = [];
 function player(spec) {
-  let w = new WebSocket("ws://127.0.0.1:3000");
+  let w = new WebSocket("ws://127.0.0.1:"+(process.env.PORT||3000));
   sockets.push(w);
   w.post = (data) => w.send(JSON.stringify(data));
   w.move = (x, z) =>

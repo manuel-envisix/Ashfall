@@ -1,6 +1,6 @@
 const WebSocket = require("ws");
-const a = new WebSocket("ws://localhost:3000"),
-  b = new WebSocket("ws://localhost:3000");
+const a = new WebSocket("ws://127.0.0.1:"+(process.env.PORT||3000)),
+  b = new WebSocket("ws://127.0.0.1:"+(process.env.PORT||3000));
 let shared = false,
   chat = false;
 a.on("open", () =>

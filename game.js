@@ -651,7 +651,7 @@ function available() {
 }
 function unlocked(i) {
   if(story&&i<7&&!armed(state))return false;
-  if(story&&i>=2&&i<7&&!story.done.H12)return false;
+  if(story&&i>=2&&i<7&&!story.done.H12&&[2,6].includes(i))return false;
   return i < 2 || i >= 7 || rank(i) > 0;
 }
 function speed() {
@@ -742,7 +742,7 @@ function skillMenu(p, add, btn, refresh) {
     $("paths").append(col);
     path.forEach(([id, k, name, desc, limit], step) => {
       const b = document.createElement("button");
-      const locked = step > 0 && !rank(path[step - 1][0]),
+      const locked = (story&&!story.done.H12&&[2,6].includes(id)) || (step > 0 && !rank(path[step - 1][0])),
         full = rank(id) >= limit;
       b.className = full ? "learned" : locked ? "blocked" : "";
       b.disabled = locked || full || available() < 1;
@@ -754,7 +754,7 @@ function skillMenu(p, add, btn, refresh) {
         desc +
         "</small><em>" +
         (locked
-          ? "Benötigt " + path[step - 1][2]
+          ? (story&&!story.done.H12&&[2,6].includes(id) ? "Nach der Aussage" : "Benötigt " + path[step - 1][2])
           : limit === 1
             ? "Taste " + barKey(id) + (full ? " · Gelernt" : " · 1 Punkt")
             : rank(id) + " / " + limit + (full ? "" : " · 1 Punkt")) +

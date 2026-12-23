@@ -73,3 +73,7 @@ Mit `npm ci` die Entwicklungswerkzeuge installieren. `npm start` baut und starte
 Die Lizenzen für Three.js und Cinzel liegen im Verzeichnis licenses. Die eingefärbten Symbole von [Game-icons.net](https://game-icons.net/) stammen von Lorc, Delapouite, John Colburn und weiteren Mitwirkenden über react-icons und stehen unter [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Die Auswahl ist in icons.json gespeichert. Die [Texturen von Poly Haven](licenses/PolyHaven.md) sind CC0.
 
 Als Gestaltungsreferenzen dienten die Nutzerbilder, die [Steam-Bilder zu Gothic II](https://store.steampowered.com/app/39510/) und die [Beschreibung von Spielwelt und Entwicklungssystem](https://de.wikipedia.org/wiki/Gothic_II). Die Referenzbilder sind nicht Bestandteil des Spiels.
+
+## Prüfung der Kampagne
+
+Bei gestartetem Spielserver führt `npm run test:story` die Datenprüfung und den Chromium-Durchlauf bis H17 aus. Der Browsertest setzt die Figur zu den Orten, simuliert Kampfsiege und rendert ausgewählte Szenen. `node raid-test.cjs` prüft die vier Kämpfe getrennt über WebSockets. Die Tests ersetzen keinen zeitlich gemessenen Durchlauf mit menschlichen Spielern.

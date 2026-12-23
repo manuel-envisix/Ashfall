@@ -6,7 +6,7 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
  p.setDefaultTimeout(9000);
  const errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,320))});
- const body=require('esbuild').buildSync({stdin:{contents:fs.readFileSync('game.js','utf8').replace('draw(now)','if(window.capture){draw(now);window.capture=false}')+';window.sim={state,story,journeyUI,place,self,move(x,z){place(self,x,z)},panel}',resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text;
+ const body=require('esbuild').buildSync({stdin:{contents:fs.readFileSync('game.js','utf8').replace('draw(now)','if(window.capture){draw(now);window.capture=false}')+';window.sim={onKill,update,state,story,journeyUI,place,self,move(x,z){place(self,x,z)},panel}',resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text;
  await p.route('**/game.js',r=>r.fulfill({body,contentType:'text/javascript'}));
  await p.goto('http://127.0.0.1:'+(process.env.PORT||3000));
  const ready=()=>p.waitForFunction(()=>window.sim&&window.assetsReady);
@@ -32,6 +32,30 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
  await press('b');await p.locator('[data-key="jacke"]').click();await click("Anlegen");await press("Escape");
  assert(await p.evaluate(()=>sim.story.coat==="jacke"));
  await move(0,9);await press("F8");await shot('Jacke');
- assert.deepEqual(errors,[]);console.log('H01, H02, Trageabbruch, Laden und Ankleiden OK')
+ // Exercise real journal buttons for the rest of the campaign. Simulate only kill events.
+ await p.evaluate(()=>{
+   const {story:s,journeyUI:j}=sim;
+   const click=(label)=>{
+     const btn=[...document.querySelectorAll('#panel button:not(:disabled)')].find(b=>b.textContent.trim().startsWith(label));
+     if(!btn)throw Error(label+' · '+document.querySelector('#panel').innerText.slice(0,200));
+     btn.click();
+   };
+   for(let i=0;i<160&&!s.done.H17;i++){
+     let t=j.target;
+     if(t.step?.kill){sim.onKill(s,t.step.kill);sim.update();continue}
+     sim.move(...t.pos);
+     if(!j.talk())throw Error(t.id+' '+t.label);
+     if(t.state==='available')click("Annehmen · "+t.q.title);
+     else if(t.state==='ready')click("Abgeben · "+t.q.title);
+     else if(t.step.sequence)t.step.sequence.forEach(click);
+     else click(t.step.choices?.[0].label||t.label);
+     if(document.querySelector('#panel:not([hidden]) .wages')) {
+        if(document.querySelector('#panel').innerText.includes('Anziehen ·'))click('Anziehen');
+        else click('Weiter');
+     }else if(!document.querySelector('#panel').hidden)click('Weiter');
+   }
+   if(!s.done.H17||!s.pin||sim.state.level!==10)throw Error(JSON.stringify(s));
+ });
+ assert.deepEqual(errors,[]);console.log('H01 bis H17, Trageabbruch, Laden und Ankleiden OK (Kampfereignisse simuliert)')
  }finally{await b.close()}
 })()

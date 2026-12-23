@@ -9,7 +9,7 @@ async function until(fn) {
   throw Error("Timed out waiting for " + fn);
 }
 function client() {
-  const socket = new WebSocket("ws://127.0.0.1:3000");
+  const socket = new WebSocket("ws://127.0.0.1:"+(process.env.PORT||3000));
   const c = { events: [], socket, send: (m) => socket.send(JSON.stringify(m)) };
   socket.on("message", (raw) => {
     let m = JSON.parse(raw);
