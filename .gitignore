@@ -1,0 +1,15 @@
+node_modules/
+scratch/
+generated_images/
+*.zip
+*.bundle
+*.webm
+/*.jpg
+/*.png
+Planung/.*
+Planung/Bildfreigabe/.*
+Planung/Bildfreigabe/Ashfall_Bildpruefung.html
+Planung/Bildfreigabe/Ashfall_Bildband.pdf
+.aws/
+.agents/
+.codex/
