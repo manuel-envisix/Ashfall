@@ -1476,3 +1476,23 @@ body.wander #labels .tag:not(.marked):not(.hit) {
   .campaign #quests .mainTask small{font-size:14px}
 }
 
+#builder{width:min(850px,95vw);padding:26px 34px;border:1px solid #c09961;background:radial-gradient(ellipse at 20% 45%,#534431,#171c1b 51%,#111311);color:#f3dec2;font:16px Georgia;box-shadow:inset 0 0 0 5px #191713,inset 0 0 0 6px #645236,0 20px 70px #000}
+#builder::backdrop{background:#0b100fbc}
+#builder header,#builder small{color:#c3ab84;font:13px/1.5 Georgia;display:block}
+#builder h2{margin:5px 0;font-size:30px}
+#builder section{display:grid;grid-template-columns:42% 1fr;gap:21px;align-items:center}
+#builder canvas{width:100%;cursor:grab}
+#builder section>div:first-child{text-align:center}
+#builder input{display:block;width:100%;background:#101111;color:#fff4db;font:19px Georgia;border:1px solid #846d48;padding:9px;margin-top:6px}
+#builder .paths,#builder .colors{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#builder button{border:1px solid #66563f;padding:9px;background:#282722;display:flex;align-items:center;gap:8px;justify-content:center}
+#builder svg{width:27px;height:27px}
+#builder .chosen,#builder .begin{border-color:#ffda8b;background:#60442b;color:#ffe4ad}
+#builder .begin{width:100%;margin-top:12px;font:18px cin}
+#builder p{min-height:44px;margin:9px 0}
+#builder .colors{grid-template-columns:repeat(4,1fr);margin-bottom:12px}
+#panel .pouch{display:flex;gap:5px;flex-wrap:wrap;min-height:50px;margin-top:8px}
+#panel .pouch button{width:46px;height:46px;padding:4px;margin:0}
+#panel .pouch svg{width:100%;height:100%}
+#panel [draggable=true]{cursor:grab}
+#panel.dragging .bagGrid,#panel.dragging #wear,#panel.dragging .gearRow{outline:1px solid #f1d08c}

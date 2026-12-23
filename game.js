@@ -1,3 +1,4 @@
+import {builder,bagControls} from "./bedienung";
 import {
   items, armed, appearance, salePrice,
   grades,
@@ -66,12 +67,12 @@ let state = {
   taken: {},
   stage: 0,
   boss: false,
-  ...(fresh ? {story:begin()} : saved),
+  ...(fresh ? {story:begin(),creating:true} : saved),
 };
 const role = () => roles[state.spec];
 const story=state.story;
 document.body.classList.toggle("campaign",!!story);
-const roleTitle=()=>!armed(state)?"Durchreisender":story&&!story.done.H12?role().order:role().name;
+const roleTitle=()=>!armed(state)?"Durchreisender":story&&!story.done.H12&&state.chosen==null?role().order:role().name;
 let reportData;
 const journeyUI=journey(state,{
   distance:([x,z])=>hypot(x-self.position.x,z-self.position.z),
@@ -858,9 +859,18 @@ function characterMenu(p, add, btn, refresh) {
       grades[it.rank] +
       "</small></span>";
     b.style.color = shades[it.rank];
-    b.onclick = () => show(it);
+    b.dataset.key=it.id; b.onclick = () => show(it);
     $("wear").append(b);
   }
+  add('<h3>Beutel</h3><small>Zum Ausrüsten auf den passenden Platz ziehen oder rechtsklicken. Zum Ablegen zurück in den Beutel ziehen.</small><div class="bagGrid pouch"></div>');
+  const pouch=p.querySelector(".pouch");
+  for(const id of Object.keys(state.bag).concat(state.potions?["potion"]:[])){
+    const it=items[id];if(!it)continue;
+    const b=document.createElement("button");b.dataset.key=id;b.title=it.name+" × "+amount(state,id);
+    b.innerHTML=icon(it.icon,shades[it.rank]);b.onclick=()=>it.type<6?show(worn(state,it.type)):panel(1);pouch.append(b);
+  }
+  if(!pouch.children.length)pouch.textContent="Leerer Beutel";
+  bagControls(p,state,dress,refresh,notify);
   show(wearing(state)[story?1:0]);
   const link = (name, fn) => {
     let b = document.createElement("button");
@@ -2952,6 +2962,7 @@ function openBag(p, shopId) {
         render();
       };
     }
+    if(!merchant)bagControls(p,state,dress,render,notify);
     let detail = wrap.querySelector(".inspect");
     if (!it) {
       detail.textContent = "Dein Rucksack ist leer.";
@@ -3155,11 +3166,16 @@ function talk() {
   else notify("Geh näher zu Wächter Elric");
 }
 tag.onclick = $("prompt").onclick = talk;
+document.addEventListener("contextmenu",e=>{
+  const el=e.target.closest("#labels .tag,#prompt");
+  if(el){e.preventDefault();if(active<0)el.click()}
+});
 let downX,
   downY,
   heading = 0;
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
+  if(state.creating)return;
   if (active >= 0) {
     closeMenu();
     return;
@@ -3189,6 +3205,23 @@ canvas.onpointerup = (e) => {
     },
     cam,
   );
+  if(e.button===2){
+    // Use body-sized hit areas even for animated meshes with narrow limbs.
+    const candidates=[...drops.filter(d=>d.area===zone),...(zone?[]:[warden,...guides.map(g=>g.actor),...merchants.map(m=>m.actor)])];
+    let best=null,depth=Infinity;
+    for(const obj of candidates){
+      const loot=drops.includes(obj);
+      const bounds=new T.Box3().setFromCenterAndSize(obj.position.clone().add(new T.Vector3(0,loot?.35:.93,0)),new T.Vector3(1,loot?.95:1.98,1));
+      const hit=r.ray.intersectBox(bounds,new T.Vector3());
+      if(hit&&hit.distanceTo(cam.position)<depth){best=obj;depth=hit.distanceTo(cam.position)}
+    }
+    if(best){
+      if(drops.includes(best)){plunder(best);if(e.shiftKey&&active===15)$("panel").lastElementChild.click();return}
+      if(best===warden)return dist(warden)<4?panel(6):notify("Geh näher zu Elric");
+      const g=guides.findIndex(x=>x.actor===best);
+      return g>=0?speakGuide(g):shop(merchants.findIndex(x=>x.actor===best));
+    }
+  }
   let hits = r.intersectObjects(
     [
       ...(zone
@@ -3377,7 +3410,7 @@ function frame(ms) {
 
   self.rotation.y = heading;
   self.animate(now, f || s, max(0, sin(min(1, (now - swing) * 2.6) * PI)),{carry:!!story?.carry});
-  if (now - lastSend > 0.075) {
+  if (!state.creating && now - lastSend > 0.075) {
     send({
       x,
       z,
@@ -3546,6 +3579,9 @@ function frame(ms) {
 }
 requestAnimationFrame(frame);
 
+if(state.creating)builder(state,roles,self,portrait,()=>{
+  hp=maxHP();loadout();update();notify("Willkommen am Rabenpass, "+state.name);
+},icon);
 if (sessionStorage.create) {
   sessionStorage.removeItem("create");
   if(!story)panel(9);

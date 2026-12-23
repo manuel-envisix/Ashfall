@@ -290,12 +290,12 @@ new WebSocketServer({ server, maxPayload: 1024 }).on("connection", (w) => {
           mp: Number.isFinite(mp) ? mp : 0,
           name:
             String(name)
-              .replace(/[^a-zA-Z0-9 ]/g, "")
+              .replace(/[^a-zA-Z0-9ÄÖÜäöüß -]/g, "")
               .slice(0, 14) || "Aldric",
         });
         if (look && Number.isInteger(look.stage) && look.stage>=0 && look.stage<=4 &&
             ["armed","insignia","carry"].every(k => typeof look[k]==="boolean"))
-          p.look={stage:look.stage, armed:look.armed, insignia:look.insignia, carry:look.carry};
+          p.look={seed:[0,1,2,3].includes(look.seed)?look.seed:0,stage:look.stage, armed:look.armed, insignia:look.insignia, carry:look.carry};
         if (typeof gear === "string" && /^[0-4]{6}$/.test(gear)) p.gear = gear;
         if (Number.isInteger(spec) && roles[spec] && spec !== p.spec) {
           p.spec = spec;

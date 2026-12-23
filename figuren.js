@@ -150,7 +150,7 @@ function makeMesh(ids,detail=1){
 function headMesh(m,opt){
  const {npc,bram,female,lysa,skin,detail}=opt
  const {line,loft,oval,rand}=m,head="head", old=bram||npc==="elric"||npc==="nero"
- const hair=old?0x554842:female?0x874624:npc==="falk"?0x755137:[0x422c20,0x563925,0x2d211b,0x6a4830][opt.seed%4]
+ const hair=old?0x554842:female?0x874624:npc==="falk"?0x755137:[0x422c20,0x983f20,0x181415,0xc89954][opt.seed%4]
  const lock=old?0x82766c:female?0xb57039:0x735139
  const w=bram?1.12:female?.93:1
  loft(S,skin,head,[

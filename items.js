@@ -151,7 +151,7 @@ export function worn(s,t){
 }
 export function appearance(s) {
   const stage=s.story ? (worn(s,3).look??(s.story.done.H15?4:3)) : 4;
-  return {stage,armed:armed(s),insignia:!!s.story?.pin,carry:!!s.story?.carry};
+  return {seed:s.seed||0,stage,armed:armed(s),insignia:!!s.story?.pin,carry:!!s.story?.carry};
 }
 export const wearing = (s) => [weapon(s), 3, 4, 5].map((t) => worn(s, t));
 export function amount(s, id) {

@@ -1,5 +1,7 @@
 # Ashfall – Die achte Marke
 
+Neue Figuren beginnen mit Namenswahl, sechs Klassen und vier Haarfarben. Mit C öffnest du den Charakterbogen samt Beutel. Ziehe Kleidung auf den Platz oder zurück in den Beutel. Rechtsklick auf Gegenstände wechselt die Ausrüstung. Rechtsklick auf Figuren und Beutetruhen interagiert in Reichweite.
+
 **Spielbarer Prototyp · Richtung A**. Starte mit Node.js 22 oder neuer. Im Git-Checkout zuerst `npm ci`, dann `npm start`. Im fertigen ZIP genügt `node server.cjs`. Öffne http://localhost:3000.
 
 Heb mit **F** die Plane an, gehe mit **W** durchs Tor und sprich rechts mit Lysa. Nimm ihren Auftrag ausdrücklich an. Die goldene Raute auf der Karte zeigt den nächsten Ort. Mit **L** wechselst du den verfolgten Auftrag. **X** setzt den Ballen ab, du kannst ihn am Wagen wieder aufnehmen. Nach der Abgabe kannst du die Jacke sofort oder später mit **B** anziehen.

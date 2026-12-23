@@ -33,7 +33,7 @@ export function journey(state,api){
   function advance(t,value){
     if(!local(t)||!advanceStory(s,t.id,t.step,value))return;
     if(t.id==="H06"&&value){
-      state.spec={club:0,bow:2,staff:4}[value];
+      state.spec=state.chosen??{club:0,bow:2,staff:4}[value];
       api.message("Deine Waffe ist bereit. Mit Tab ein Ziel wählen, mit 1 angreifen.");
     }
     if(t.id==="H01"&&s.open.H01.step===2)addItem(state,"marke");
@@ -76,7 +76,7 @@ export function journey(state,api){
     let st=t.step;
     add(caption(t)+"<h3>"+t.label+"</h3><p>"+text(st.text,t.id)+"</p>");
     if(st.choices){
-      for(const choice of st.choices)
+      for(const choice of st.choices.filter(c=>t.id!=="H06"||state.chosen==null||c.value===["club","bow","staff"][Math.floor(state.chosen/2)]))
         button(btn,choice.label,()=>advance(t,choice.value));
     }else if(st.sequence){
       const hint=document.createElement("p");

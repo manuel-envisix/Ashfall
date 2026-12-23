@@ -35,11 +35,20 @@ function size() {
       Performance: 0.55,
       Balanced: 0.85,
       High: Math.min(devicePixelRatio, 1.5),
-    }[quality()] ?? (low ? 0.72 : Math.min(devicePixelRatio, 1.4)),
+    }[quality()] ?? (low ? 0.72 : Math.min(devicePixelRatio, 1, Math.sqrt(2300000/(innerWidth*innerHeight)))),
   );
 }
 size();
 window.addEventListener("resize", size);
+canvas.addEventListener("webglcontextlost",event=>{
+ event.preventDefault();
+ const overlay=document.createElement("dialog");
+ overlay.id="lost";
+ overlay.innerHTML="<p>Die Grafikkarte hat die Verbindung verloren.</p><button>Mit reduzierter Grafik neu laden</button>";
+ overlay.querySelector("button").onclick=()=>{localStorage.quality="Performance";location.reload()};
+ document.body.append(overlay);overlay.showModal();
+});
+canvas.addEventListener("webglcontextrestored",()=>{document.getElementById("lost")?.remove();renderer.shadowMap.needsUpdate=true;size()});
 const { sin, cos, abs, max, min, PI } = Math;
 let seed = 123;
 function rand() {
@@ -110,7 +119,7 @@ renderer.shadowMap.enabled =
   quality() === "High" || (quality() === "Auto" && !low);
 renderer.shadowMap.type = T.PCFShadowMap;
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, {
   left: -26,
   right: 26,
@@ -1686,10 +1695,11 @@ let sheetTarget;
 export function portrait(hero, canvas, angle) {
   const { width: w, height: h } = canvas;
   if (!sheetTarget) {
-    sheetTarget = new T.WebGLRenderTarget(w, h, { samples: low ? 0 : 4 });
+    sheetTarget = new T.WebGLRenderTarget(w, h, { samples: 0 });
     sheetTarget.texture.colorSpace = T.SRGBColorSpace;
   }
   let model = blocks ? hero.clone() : portraitClone(hero);
+  model.visible=true;
   model.position.set(0, 0, 0);
   model.rotation.y = angle;
   paperScene.add(model);
