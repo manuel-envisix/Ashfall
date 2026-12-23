@@ -1,3 +1,4 @@
+const chambers=require("./kammern.json");
 const http = require("http"),
   fs = require("fs"),
   { WebSocketServer } = require("ws");
@@ -248,6 +249,7 @@ new WebSocketServer({ server, maxPayload: 1024 }).on("connection", (w) => {
           aim,
           mp,
           spec,
+          operate,
           gear,
           look,
           hp,
@@ -262,6 +264,19 @@ new WebSocketServer({ server, maxPayload: 1024 }).on("connection", (w) => {
           focus,
         } = JSON.parse(raw),
         now = Date.now();
+
+      if(operate!==undefined){
+        const lever=chambers[r.wave];
+        if(!r.code||!lever||operate!==r.wave||r.operated===operate||p.hp<=0||dist(p,lever)>3.1)return;
+        r.operated=operate;
+        r.effectUntil=now+[12000,12000,8000,0][operate];
+        if(operate===0)for(const m of r.mobs)if(m.wave===0)m.chilled=r.effectUntil;
+        if(operate===1){r.blast=null;r.next=r.effectUntil}
+        if(operate===2)for(const m of r.mobs)if(m.wave===2)m.hit=r.effectUntil;
+        if(operate===3)for(const ally of party(r))if(ally.hp>0)affect(r,ally,80);
+        broadcast(r,{operated:operate,operator:p.name});
+        return;
+      }
       if (invite !== undefined && r === pass) return social(w, p, invite);
       if (typeof join === "string") {
         let code = join.trim().toUpperCase();
@@ -438,7 +453,7 @@ function tick(r, now) {
     for (let p of people) if (p.hp && dist(p, r.blast) < 4) affect(r, p, -56);
     r.blast = null;
   }
-  broadcast(r, { mobs: r.mobs, players: people, wave: r.wave, blast: r.blast && {...r.blast,left:Math.max(0,r.blast.end-now)} });
+  broadcast(r, { mobs: r.mobs, players: people, wave: r.wave, leverUsed:r.operated===r.wave, effectMs:r.operated===r.wave?Math.max(0,r.effectUntil-now):0, blast: r.blast && {...r.blast,left:Math.max(0,r.blast.end-now)} });
 }
 setInterval(() => {
   for (let r of rooms.values()) tick(r, Date.now());

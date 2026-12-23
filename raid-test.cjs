@@ -14,6 +14,7 @@ function player(spec) {
     if (d.players) w.last = d;
     if (d.zone !== undefined) w.zone = d.zone;
     if (d.error) w.error = d.error;
+    if(d.operated!==undefined)(w.levers??=[]).push(d.operated);
     if (d.heal) w.healed = true;
     if (d.cleared) w.wave = d.cleared;
   });
@@ -43,15 +44,30 @@ async function check() {
   console.log(
     "5 players, sixth rejected, healing and instance isolation passed",
   );
+  a.post({operate:0});
+  await delay(200);
+  assert(!a.last.leverUsed);
+  const levers=require('./kammern.json');
   for (let j = 0; j < 90 && a.wave !== 4; j++) {
     let t = a.last.mobs.find((m) => m.h && m.wave === a.last.wave);
+    if(!a.last.leverUsed){
+      const i=a.last.wave,lever=levers[i];
+      for(const player of [a,h]){
+        player.move(lever.x,lever.z);player.post({operate:i});
+      }
+      await delay(260);
+      assert(a.last.leverUsed);
+      assert.equal(a.levers.length,i+1);
+      assert.deepEqual(h.levers,a.levers);
+      assert(!extra.levers);
+    }
     for (let w of sockets.slice(0, 5)) {
       w.move(t.x, t.z + 1);
       w.post({ id: t.id, dmg: 48, skill: 2 });
     }
     await delay(505);
   }
-  assert.equal(a.wave, 4);
+  assert.equal(a.wave, 4);assert.deepEqual(a.levers,[0,1,2,3]);
   console.log("All four encounters cleared");
   a.post({ join: "" });
   await delay(350);

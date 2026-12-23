@@ -1,3 +1,5 @@
+import chambers from "./kammern.json";
+import {mechanism} from "./chor";
 import {builder,bagControls} from "./bedienung";
 import {
   items, armed, appearance, salePrice,
@@ -597,8 +599,24 @@ function nearbyDrop() {
     .filter((d) => d.area === zone && dist(d) < 3.5)
     .sort((a, b) => dist(a) - dist(b))[0];
 }
+function gatherDrops(){
+  let count=0,coins=0;
+  for(const d of [...drops]){
+    if(d.area!==zone||dist(d)>=3.5||Date.now()>=d.expires)continue;
+    count++;coins+=d.coins;
+    for(const id of d.contents){
+      addItem(state,id);log("Erhalten "+items[id].name,shades[items[id].rank]);
+    }
+    removeDrop(d);
+  }
+  if(!count)return notify("Keine Beute in Reichweite");
+  state.coins+=coins;update();sound("coin");
+  const summary=count+" × Beute · "+money(coins);
+  notify(summary);log(summary);
+}
 function plunder(d) {
   if (dist(d) >= 3.5) return notify("Geh näher an die Truhe heran");
+  if(state.autoLoot)return gatherDrops();
   inspecting = d;
   panel(15);
 }
@@ -1285,7 +1303,15 @@ function respec(i) {
   closeMenu();
   notify(role().name + " · " + role().role);
 }
+const mechanism3D=mechanism(scene);
+let leverUsed=false,effectMs=0;
+function nearLever(){return !!zone&&!!chambers[wave]&&!leverUsed&&dist(mechanism3D.root)<2.95}
+function operateLever(){
+ if(nearLever())send({operate:wave});
+ else notify("Geh näher an das Handrad.");
+}
 function enter(code, w) {
+  leverUsed=false;effectMs=0;
   if(plant)plant.visible=false;
   interrupt();
   queue = null;
@@ -1793,7 +1819,15 @@ function connect() {
         });
       }
     }
+    if(d.operated!==undefined&&zone){
+      leverUsed=true;
+      sound("spell");
+      const lever=chambers[d.operated];
+      log(d.operator+" · "+lever.name+" · "+lever.effect,"#98e2ca");
+      notify(lever.effect);
+    }
     if (d.cleared) {
+      leverUsed=false;effectMs=0;
       wave = d.cleared;
       update();
       notify(titles[wave]);
@@ -1805,6 +1839,8 @@ function connect() {
     }
     if (d.mobs) {
       wave = d.wave;
+      leverUsed=!!d.leverUsed;
+      effectMs=d.effectMs||0;
       players = d.players;
       const mine = players.find((p) => p.id === myId);
       team = zone
@@ -2270,6 +2306,10 @@ function map(c, full = false) {
     c.fillRect(-9, -47, 18, 59);
     c.fillStyle = "#833849";
     c.fillRect(-2, -47, 4, 59);
+    const lever=chambers[wave];
+    if(lever&&!leverUsed){
+      c.strokeStyle="#95ffe6";c.lineWidth=.55;c.beginPath();c.arc(lever.x,lever.z,1.2,0,Math.PI*2);c.stroke();
+    }
   } else
     for (let o of nodes)
       if (o.visible) {
@@ -2506,6 +2546,7 @@ function panel(i) {
       "<h3>Der versunkene Chor</h3>Fünf Abenteurer · Vier Kämpfe<p>Bezwinge die Wachen und Fürst Malrec. Verlasse die roten Kreise, bevor sie explodieren.</p>",
     );
     if (zone) {
+      if(chambers[wave])add("<h3>"+chambers[wave].name+"</h3><p>"+chambers[wave].effect+"</p><small>Einmal pro Gruppe · Am Handrad F drücken</small>");
       add("Gruppencode <b>" + zone + "</b><p>" + titles[wave] + "</p>");
       btn("Zurück zum Rabenpass", () => send({ join: "" }));
     } else {
@@ -2583,6 +2624,9 @@ function panel(i) {
       localStorage.sound = volume ? "on" : "off";
       refresh();
     });
+    btn("Beute in Reichweite automatisch nehmen · "+(state.autoLoot?"An":"Aus"),()=>{
+      state.autoLoot=!state.autoLoot;refresh();
+    });
     btn("Aktionsleiste zurücksetzen", () => {
       state.hotbar = keyNames.map((_, i) => i);
       bindBar();
@@ -2605,7 +2649,7 @@ function panel(i) {
   }
   if (i === 7)
     add(
-      "H &nbsp; Klassen • J &nbsp; Verlies<br>W / S &nbsp; Vorwärts / rückwärts<br>A / D &nbsp; Drehen • Q / E &nbsp; Seitwärts<br>Rechts ziehen &nbsp; Drehen und umsehen<br>Links ziehen &nbsp; Kamera schwenken<br>Beide Maustasten &nbsp; Vorwärts<br>Mausrad &nbsp; Abstand<br>Leertaste &nbsp; Springen • Num &nbsp; Dauerlauf • Num / &nbsp; Gehen<br>Tab / Umschalt Tab &nbsp; Ziel wechseln<br>Rechtsklick &nbsp; Angreifen oder ansprechen<br>F8 &nbsp; Reisemodus • Umschalt + M &nbsp; Karte<br>F &nbsp; Interagieren • T &nbsp; Autoangriff<br>1 – = &nbsp; Aktionsleiste · Zum Sortieren ziehen<br>O &nbsp; Gruppe • /p &nbsp; Gruppenchat<br>F2 – F6 &nbsp; Heilziel • G &nbsp; Ziel übernehmen<br>V &nbsp; Gegnernamen • Umschalt + Rechtsklick &nbsp; Alles plündern<br>Eingabe &nbsp; Chat • Esc &nbsp; Abbruch / Menü<h3>Fenster</h3>" +
+      "H &nbsp; Klassen • J &nbsp; Verlies<br>W / S &nbsp; Vorwärts / rückwärts<br>A / D &nbsp; Drehen • Q / E &nbsp; Seitwärts<br>Rechts ziehen &nbsp; Drehen und umsehen<br>Links ziehen &nbsp; Kamera schwenken<br>Beide Maustasten &nbsp; Vorwärts<br>Mausrad &nbsp; Abstand<br>Leertaste &nbsp; Springen • Num &nbsp; Dauerlauf • Num / &nbsp; Gehen<br>Tab / Umschalt Tab &nbsp; Ziel wechseln<br>Rechtsklick &nbsp; Angreifen oder ansprechen<br>F8 &nbsp; Reisemodus • Umschalt + M &nbsp; Karte<br>F &nbsp; Interagieren • Umschalt + F &nbsp; Beute im Umkreis • T &nbsp; Autoangriff<br>1 – = &nbsp; Aktionsleiste · Zum Sortieren ziehen<br>O &nbsp; Gruppe • /p &nbsp; Gruppenchat<br>F2 – F6 &nbsp; Heilziel • G &nbsp; Ziel übernehmen<br>V &nbsp; Gegnernamen • Umschalt + Rechtsklick &nbsp; Alles plündern<br>Eingabe &nbsp; Chat • Esc &nbsp; Abbruch / Menü<h3>Fenster</h3>" +
         menus.map((a) => a[2] + " &nbsp; " + a[1]).join("<br>"),
     );
   if (i === 8) {
@@ -3168,6 +3212,7 @@ function trailMarker(){
 
 function talk() {
   if (nearbyDrop()) return plunder(nearbyDrop());
+  if(nearLever())return operateLever();
   if (zone) return panel(10);
   if(journeyUI?.talk())return;
   if(atHerb())return gatherHerb();
@@ -3218,6 +3263,7 @@ canvas.onpointerup = (e) => {
     },
     cam,
   );
+  if(e.button===2&&zone&&mechanism3D.root.visible&&!leverUsed&&r.intersectObject(mechanism3D.root,true).length)return operateLever();
   if(e.button===2){
     // Use body-sized hit areas even for animated meshes with narrow limbs.
     const candidates=[...drops.filter(d=>d.area===zone),...(zone?[]:[warden,...guides.map(g=>g.actor),...merchants.map(m=>m.actor)])];
@@ -3342,7 +3388,7 @@ window.onkeydown = (e) => {
     if (!target) notify("Kein Gegner in der Nähe");
   }
   if (k === "Space" && !jump) vy = 6;
-  if (k === "KeyF") talk();
+  if (k === "KeyF") e.shiftKey?gatherDrops():talk();
   if (k === "KeyX") journeyUI?.drop();
   if (k === "KeyT" && armed(state)) {
     if (!target) select(nearby()[0]);
@@ -3525,10 +3571,19 @@ function frame(ms) {
   }
   warden.animate(now, false, 0);
   if (zone || dist(warden) > (story?10:18)) tag.style.display = "none";
+  mechanism3D.update(zone?wave:-1,leverUsed,now);
+  const lever=chambers[wave], indicator=$("lever");
+  indicator.hidden=!zone||!lever||active>=0;
+  if(!indicator.hidden){
+    const status=leverUsed?(effectMs>0?"Aktiv · "+Math.ceil(effectMs/1000)+" s":"Benutzt"):(lever.x<0?"Westen":"Osten")+" · "+Math.ceil(dist(mechanism3D.root))+" m";
+    const line=lever.name+" · "+status;
+    if(indicator.textContent!==line){indicator.textContent=line;indicator.title=lever.effect}
+  }
   const travel=journeyUI?.prompt();
   $("prompt").textContent =
     active < 0 && nearbyDrop()
       ? "[F]  Beute · " + nearbyDrop().source
+      : active<0&&nearLever()?"[F]  "+lever.action
       : zone || active >= 0
         ? ""
         : travel ? "[F]  "+travel
@@ -3607,3 +3662,4 @@ if (sessionStorage.create) {
   sessionStorage.removeItem("create");
   if(!story)panel(9);
 }
+$("lever").onclick=()=>nearLever()?operateLever():panel(10);

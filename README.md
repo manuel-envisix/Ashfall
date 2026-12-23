@@ -1,5 +1,7 @@
 # Ashfall – Die achte Marke
 
+Im Chor führen türkisfarbene Kreise zu vier Handrädern. Mit F kann die Gruppe einmal je Kammer die Wachen verlangsamen, Veyr unterbrechen, die Zwillinge blockieren oder die Gruppe heilen. Umschalt + F leert alle persönlichen Truhen in Reichweite. Unter Esc lässt sich das Sammeln beim Öffnen einer Truhe dauerhaft einschalten.
+
 Am Osthang jagt der Rostläufer. Bringe Falk drei Schwungfedern und ein Wolfsfell für einen Moosumhang. Tab bevorzugt Gegner vor dir. Im Chor zeigt das Ritual die verbleibende Zeit und meldet, ob du sicher stehst.
 
 Neue Figuren beginnen mit Namenswahl, sechs Klassen und vier Haarfarben. Mit C öffnest du den Charakterbogen samt Beutel. Ziehe Kleidung auf den Platz oder zurück in den Beutel. Rechtsklick auf Gegenstände wechselt die Ausrüstung. Rechtsklick auf Figuren und Beutetruhen interagiert in Reichweite.

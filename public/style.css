@@ -1496,3 +1496,4 @@ body.wander #labels .tag:not(.marked):not(.hit) {
 #panel .pouch svg{width:100%;height:100%}
 #panel [draggable=true]{cursor:grab}
 #panel.dragging .bagGrid,#panel.dragging #wear,#panel.dragging .gearRow{outline:1px solid #f1d08c}
+#lever{position:absolute;right:13px;top:355px;background:#102123dc;color:#b1f1db;border:1px solid #927952;padding:9px 14px;font:15px Georgia}

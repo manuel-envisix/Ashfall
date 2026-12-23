@@ -1,0 +1,6 @@
+[
+  {"x":-4,"z":-3,"name":"Flutschieber","action":"Schwall freigeben","effect":"Die Wachen verlieren Halt. Sie bewegen sich zwölf Sekunden langsamer."},
+  {"x":4,"z":-17,"name":"Klangrad","action":"Ilvas Zusatzschlag spielen","effect":"Veyrs Ritual bricht ab. Das Rohr verstummt für zwölf Sekunden."},
+  {"x":-4,"z":-28,"name":"Jochbremse","action":"Das Joch verkeilen","effect":"Das Joch klemmt. Beide Wächter können acht Sekunden nicht zuschlagen."},
+  {"x":4,"z":-37,"name":"Notwinde","action":"Ilva am Handrad ablösen","effect":"Ilva öffnet die Quelle. Alle lebenden Gruppenmitglieder erhalten 80 Leben."}
+]
