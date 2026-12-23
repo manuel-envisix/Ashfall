@@ -107,7 +107,7 @@ const journeyUI=journey(state,{
   },
   report:(title,line,item,earned)=>{
     reportData={title,line,item,earned};
-    log(line,"#ffe7bb");
+    log(line.split("\n")[0],"#ffe7bb");
     panel(21);
   },
 });
@@ -2487,7 +2487,12 @@ function panel(i) {
   if(i===20||i===21){
     p.classList.add("storyPanel");
     if(i===20)return journeyUI.panel(add,btn);
-    add("<p>"+reportData.line+"</p>");
+    const lines=reportData.line.split("\n");
+    lines.forEach((line,index)=>{
+      if(index===2)add("<h3>Beim ersten Schnee</h3>");
+      add("<p>"+line+"</p>");
+    });
+    if(lines.length>1)add("<strong>Die achte Marke · 17 von 17</strong><p>Im Tagebuch [L] findest du den Ausgang deiner Reise und offene Nebengeschichten.</p>");
     if(reportData.earned)add('<div class="wages">'+reportData.earned+'</div>');
     if(reportData.item)btn("Anziehen · "+items[reportData.item].name,()=>{
       dress(reportData.item);self.action?.("dress");closeMenu();
@@ -2683,7 +2688,7 @@ function panel(i) {
 }
 $("player").onclick = () => panel(0);
 $("mini").onclick = () => panel(4);
-$("quests").onclick = () => panel(3);
+$("quests").onclick = e => panel(zone||e.target.closest(".mainTask")&&journeyUI?.target?.step?.kill==="dungeon"?10:3);
 $("qhead").onclick = () => {
   $("quests").hidden = !$("quests").hidden;
   $("qhead").firstElementChild.textContent = $("quests").hidden ? "+" : "−";
@@ -3187,12 +3192,15 @@ function updateTrail(){
   plant.visible=!zone&&story.done.H05&&!((story.harvest||0)>Date.now());
   const t=journeyUI.target;
   const range=$("range");
-  if(!range||!t?.pos)return;
+  if(!range||!t)return;
+  if(t.step?.kill==="dungeon"){range.textContent="J · Verlies betreten";return}
+  if(!t.pos)return;
   const [x,z]=t.pos;
   const dx=x-self.position.x,dz=z-self.position.z;
   const direction=Math.atan2(dx,-dz)+yaw;
   const d=hypot(dx,dz);
-  range.textContent=d<2.1?"In Reichweite · F":(["↑","↗","→","↘","↓","↙","←","↖"][(Math.round(direction*4/PI)%8+8)%8]+"  "+Math.ceil(d)+" m");
+  range.textContent=t.step?.kill&&d<5?"Tab · Ziel wählen, 1 · Angriff":
+    !t.step?.kill&&d<(typeof t.at==="string"?3.25:2.05)?"In Reichweite · F":(["↑","↗","→","↘","↓","↙","←","↖"][(Math.round(direction*4/PI)%8+8)%8]+"  "+Math.ceil(d)+" m");
 }
 function trailMarker(){
   const target=journeyUI?.target;

@@ -107,6 +107,7 @@ export function onKill(s,kind){
 }
 export function finish(s,id){
   if(statusOf(s,id)!=="ready")return false;
+  if(id==="H17")s.seatAtDawn=!!s.done.N10;
   s.done[id]=true;
   delete s.open[id];
   s.tracked=mainId(s)||Object.keys(s.open)[0]||"";
@@ -132,4 +133,18 @@ export function workshop(s) {
     wheel:s.open.H03?.step===3, lowWater:!!(s.done.H09||s.open.H09?.step>=2),
     permanent:s.done.H17&&s.choices.H17==="flood",
   };
+}
+
+// Keep the last night in the ledger intact when errands are finished later.
+export function epilogue(s){
+  const c=s.choices;
+  const winter=c.H17==="flood"
+    ?"Beim ersten Schnee kommt ein Wagen mit Holzkohle durch das Südtor. Auf dem Bock sitzt einer der sieben. Er hat Falks Karte noch. Wo die Köhlerei lag, sind jetzt sieben Namen eingetragen."
+    :"Beim ersten Schnee liegt ein Paket vor Lysas Tür. Acht kleine Hämmer, geschmiedet aus dem Eisenring des alten Hammerbaums. Auf jedem Stiel steht der Name eines Lehrlings.";
+  const book=c.H12==="public"
+    ?"Am Tor hängt die erste Lohnliste, die jeder lesen darf. Ilva hat den Nagel so tief gesetzt, dass auch Jost die Zahlen prüfen kann."
+    :"Elric kommt ohne Abzeichen zum Zahltag. Er wartet, bis der Letzte sein Geld gezählt hat. Dann trägt er selbst die leere Truhe zurück.";
+  return [words(missions.H17.end,c),s.seatAtDawn
+    ?"Am Ofen dreht Ilva ihren Hocker um. Sie will endlich einmal mit dem Rücken zur Tür sitzen."
+    :"Jost rückt auf der Bank zur Seite. Ilva stellt ihre nassen Stiefel neben seine.",winter,book];
 }

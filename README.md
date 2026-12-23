@@ -83,3 +83,12 @@ Als Gestaltungsreferenzen dienten die Nutzerbilder, die [Steam-Bilder zu Gothic 
 ## Prüfung der Kampagne
 
 Bei gestartetem Spielserver führt `npm run test:story` die Datenprüfung und den Chromium-Durchlauf bis H17 aus. Der Browsertest setzt die Figur zu den Orten, simuliert Kampfsiege und rendert ausgewählte Szenen. `node raid-test.cjs` prüft die vier Kämpfe getrennt über WebSockets. Die Tests ersetzen keinen zeitlich gemessenen Durchlauf mit menschlichen Spielern.
+
+### Vom Südtor bis zum letzten Schichtbuch
+
+- Hebe mit F die Plane an und sprich bei Lysa am Speicher vor. Im Tagebuch (L) kannst du jederzeit wieder die Hauptgeschichte verfolgen. Mit X legst du den Ballen ab und kannst ihn am Wagen erneut aufnehmen.
+- Beim sechsten Auftrag erhältst du deine erste Waffe. Wähle mit Tab einen Gegner und greife mit 1 an. Erst nach Annahme der jeweiligen Aufgabe zählen die Siege.
+- Nimm „Der versunkene Chor“ bei Lysa an. Über J oder einen Klick auf das Ziel öffnest du das Verlies. Mit Gefährten lassen sich die vier Kämpfe auch allein spielen. Nach dem Sieg kehrst du über J zum Rabenpass zurück und meldest dich wieder bei Lysa.
+- Am Wehr ist die Wahl endgültig. Nach Abgabe des letzten Auftrags hält L den Epilog fest. Die zehn Nebengeschichten bleiben spielbar. Ein später abgeschlossener Auftrag verändert die letzte Nacht im Schichtbuch nicht.
+
+Für den längeren Test auf einem separaten lokalen Server in einem Terminal `PORT=3146 node server.cjs` starten und in einem zweiten `PORT=3146 npm run test:durchlauf` ausführen. Dafür muss Chromium unter /usr/bin/chromium installiert sein. Der Test versetzt die Figur zwischen Zielen und deaktiviert die laufende 3D-Ausgabe. Er spielt mit echten Serverkämpfen bis nach dem Chor, lädt diesen Testspielstand für beide Ausgänge und prüft das Tagebuch nach erneutem Laden. Die Datenprüfung kontrolliert die Erreichbarkeit der Gesprächs- und Auftragsorte auf dem Kollisionsraster in Viertelmeterschritten.

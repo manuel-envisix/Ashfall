@@ -9,7 +9,8 @@
     "build": "node build.cjs",
     "capture": "node test.cjs",
     "test:hud": "node classic-test.cjs",
-    "test:story": "node geschichten-test.cjs && node story-browser.cjs"
+    "test:story": "node geschichten-test.cjs && node story-browser.cjs",
+    "test:durchlauf": "node geschichten-test.cjs && node durchlauf.cjs"
   },
   "keywords": [],
   "author": "",

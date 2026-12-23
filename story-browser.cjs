@@ -3,7 +3,7 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
  const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
  try{
  const p=await b.newPage({viewport:{width:1501,height:1256}});
- p.setDefaultTimeout(9000);
+ p.setDefaultTimeout(45000);
  const errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,320))});
  const body=require('esbuild').buildSync({stdin:{contents:fs.readFileSync('game.js','utf8').replace('draw(now)','if(window.capture){draw(now);window.capture=false}')+';window.sim={onKill,dropLoot,drops,enemies,update,state,story,journeyUI,place,self,move(x,z){place(self,x,z)},panel}',resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text;

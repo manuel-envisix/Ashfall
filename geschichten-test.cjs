@@ -14,7 +14,7 @@ const bundle = buildSync({
 const out = {};
 new Function("module", "require", bundle)(out, require);
 const {
-  missions,
+  missions,epilogue,
   solid,
   begin,
   accept,
@@ -39,9 +39,20 @@ function checkText(text, choices) {
   assert.equal(typeof msg, "string");
   assert(msg.trim() && !msg.includes("undefined"), msg);
 }
+// Flood-fill the same collision map and bounds used by player movement.
+const reachable=new Set(), queue=[[0,60]];
+for(const [x,z] of queue){
+  const key=x+","+z;
+  if(reachable.has(key)||Math.abs(x)>76||z< -176||z>68||solid(x/4,z/4))continue;
+  reachable.add(key);
+  queue.push([x+1,z],[x-1,z],[x,z+1],[x,z-1]);
+}
+function checkRoute([x,z],id){
+  assert(reachable.has(Math.round(x*4)+","+Math.round(z*4)),id+" unerreichbar "+x+","+z);
+}
 for (const id of ids) {
   const q = missions[id];
-  assert(point(q.owner), id);
+  checkRoute(point(q.owner),id);
   assert(
     q.steps.length > 0 && q.steps.filter((t) => t.choices).length <= 1,
     id,
@@ -53,6 +64,7 @@ for (const id of ids) {
       continue;
     }
     const [x, z] = point(step.at);
+    checkRoute([x,z],id);
     assert(
       x >= -19 && x <= 19 && z >= -44 && z <= 17 && !solid(x, z),
       id + " · " + step.label + " · " + x + "," + z,
@@ -101,7 +113,10 @@ for (let route = 0; route < 4; route++) {
     if (route !== 3)
       for (const n of side) if (missions[n].after === id) play(n);
   }
+  const ending=epilogue(s);
+  assert.equal(s.seatAtDawn,route!==3);
   if (route === 3) for (const n of side) play(n);
+  assert.deepEqual(epilogue(JSON.parse(JSON.stringify(s))),ending);
   assert.equal(mainId(s), undefined);
   assert.equal(Object.keys(s.done).length, 27);
 }

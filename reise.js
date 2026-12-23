@@ -1,6 +1,6 @@
 import {
   tasks,missions,current,accept,finish,advanceStory,mainId,chapter,chapterNames,
-  words,workshop,guaranteedLevel,leaveLoad
+  words,epilogue,workshop,guaranteedLevel,leaveLoad
 } from "./kampagne";
 import {addItem,items} from "./items";
 
@@ -8,7 +8,7 @@ import {addItem,items} from "./items";
 export function journey(state,api){
   const s=state.story;
   if(!s)return null;
-  let list=[],target,selected,route,sequence=[];
+  let list=[],target,selected,route;
   const dist=pos=>api.distance(pos);
   const local=t=>t?.pos&&!api.away()&&dist(t.pos)<(typeof t.at==="string"?3.25:2.05);
   const text=(line,id)=>words(line,Object.fromEntries(Object.entries(s.choices)
@@ -16,7 +16,7 @@ export function journey(state,api){
   function sync(){
     list=tasks(s);
     target=list[0];
-    api.setWorkshop({...workshop(s),permanent:s.done.H17&&s.choices.H17==="flood"});
+    api.setWorkshop(workshop(s));
     if(!s.cover)target={id:"start",pos:[0,15],q:{title:"Nach dem Sturm"},label:"Die Plane anheben"};
     if(s.carry)target=list.find(t=>t.id==="H02");
     route=target?.pos;
@@ -32,6 +32,7 @@ export function journey(state,api){
   const caption=(t)=>'<div class="chapterId">'+(t.id[0]==="H"?"Hauptgeschichte":"Nebengeschichte")+'  ·  '+t.id+'</div>';
   function advance(t,value){
     if(!local(t)||!advanceStory(s,t.id,t.step,value))return;
+    s.tracked=t.id;
     if(t.id==="H06"&&value){
       state.spec=state.chosen??{club:0,bow:2,staff:4}[value];
       api.message("Deine Waffe ist bereit. Mit Tab ein Ziel wählen, mit 1 angreifen.");
@@ -67,7 +68,7 @@ export function journey(state,api){
     if(id==="H06")state.potions+=2;
     if(id==="H12")api.message("Deine Spezialisierung ist frei · H");
     api.complete(t.q.xp||0,t.q.coins||0,guaranteedLevel(s));
-    api.report(id==="H17"?"Der Morgen danach":t.q.title, text(t.q.end,id),
+    api.report(id==="H17"?"Der Morgen danach":t.q.title, id==="H17"?epilogue(s).join("\n"):text(t.q.end,id),
       item&&items[item].look!=null?item:null,
       [item&&items[item].name,(t.q.xp||0)+" EP",(t.q.coins||0)+" Silber",
        id==="H12"&&"Spezialisierungen · H",id==="H06"&&"2 Heiltränke"].filter(Boolean).join("  ·  "));
@@ -90,7 +91,7 @@ export function journey(state,api){
       }
       if(opts[0]===st.sequence[0])opts.reverse();
       const buttons=[];
-      sequence=[];
+      let sequence=[];
       for(let str of opts){
         button(btn,str,()=>{
           if(!local(t)||current(s,t.id)!==st)return;
@@ -131,7 +132,10 @@ export function journey(state,api){
   function journal(owner,add,btn){
     if(!owner){
       add('<div class="chapterId">Die achte Marke · Kapitel '+(1+chapter(s))+'</div><h3>'+chapterNames[chapter(s)]+'</h3>');
-      if(s.done.H17)add("<p>"+text(missions.H17.end,"H17")+"</p>");
+      if(s.done.H17){
+        const count=Object.keys(s.done).filter(k=>k.startsWith("N")).length;
+        add("<h3>Die achte Marke · Abgeschlossen</h3><p>"+epilogue(s).join("</p><p>")+"</p><strong>Nebengeschichten · "+count+" von 10</strong>");
+      }
       if(s.carry)btn("Ballen beim Wagen absetzen [X]",drop);
     }
     if(owner&&api.away())return;
@@ -160,6 +164,18 @@ export function journey(state,api){
           api.message("Angenommen · "+q.title);
         });
       }else if(t.state==="ready")button(btn,"Abgeben · "+q.title,()=>claim(t));
+    }
+    if(owner&&s.done.H17){
+      const flood=s.choices.H17==="flood";
+      const line={
+        Bram:flood?"Der Hammer läuft wieder. Jetzt fehlt mir bloß noch Erz. Hast du am Pass schon die Wagen gesehen?":"Leg den Stahl auf den kleinen Amboss. Hörst du? So klingt es, wenn die Lehrlinge den Takt angeben.",
+        Lysa:"Meine Schwester schläft noch. Zum ersten Mal seit dem Sturm hab ich sie schnarchen hören.",
+        Nero:flood?"Der erste Wagen bringt Erz. Auf dem Rückweg nehme ich die sieben zur Köhlerei mit.":"Drei Fuhren Erz seit Sonnenaufgang. Die Räder halten. Für meine Knie geb ich keine Garantie.",
+        Falk:s.choices.H07==="bypass"?"Zwei kleine Spuren neben der großen. Die Jungen haben den Weg über den Grat gefunden.":"Am Nordweg ist es still geworden. Morgen seh ich nach den Jungen.",
+        Mara:"Ilva kann die Finger wieder strecken. Heute hat sie mir die Flasche selbst aus der Hand genommen.",
+        Elric:s.choices.H12==="public"?"Die Liste hängt am Tor. Meinen Namen findest du jetzt bei den Trägern.":"Sieben haben mich angehört. Morgen hör ich ihnen zu."
+      }[owner];
+      if(line)add("<h3>Nach der letzten Schicht</h3><p>„"+line+"“</p>");
     }
     if(owner&&!shown.length){
       const pending=list.find(t=>t.q.owner===owner&&t.step);
