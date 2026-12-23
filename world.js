@@ -1722,3 +1722,39 @@ export function portrait(hero, canvas, angle) {
     );
   ctx.putImageData(out, 0, 0);
 }
+
+// Rostläufer · ein flugunfähiger Räuber an den östlichen Geröllhängen
+export function ridgeRunner(){
+  const root=group(), body=group(root,0,.91,0), neck=group(body,0,.15,-.32);
+  const feathers=0x5d3525, mantle=0x303433, rust=0xaa5526, horn=0xb48a4a;
+  shadow(root,1.9);
+  orb(body,feathers,0,.02,0,.44,.43,.72);
+  orb(body,rust,0,.05,-.27,.33,.41,.42);
+  orb(neck,rust,0,.28,-.14,.18,.46,.18).rotation.x=-.44;
+  orb(neck,mantle,0,.61,-.3,.235,.22,.33);
+  mesh(neck,coneG,horn,0,.55,-.72,.18,.5,.16).rotation.x=-1.85;
+  mesh(neck,coneG,0x382a20,0,.45,-.91,.068,.19,.075).rotation.x=-2.64;
+  const legs=[];
+  for(const s of [-1,1]){
+    orb(neck,0xffbd42,.198*s,.64,-.4,.046,.048,.045);
+    orb(neck,0x17130f,.228*s,.64,-.416,.018,.028,.021);
+    for(let i=0;i<5;i++){
+      orb(body,i%2?mantle:0x45473c,s*(.36-.018*i),.12-.045*i,.12+.12*i,.12,.19,.44).rotation.x=.18;
+      mesh(body,coneG,i%2?feathers:mantle,s*(.06+i*.038),.19,.67,.085,.85,.115).rotation.x=1.28;
+      mesh(neck,coneG,i%2?0xa73c24:rust,s*.04,.81-i*.019,-.34+i*.074,.05,.33,.065).rotation.x=.71;
+    }
+    const leg=group(root,s*.2,.88,0);legs.push(leg);
+    orb(leg,feathers,0,-.17,-.03,.153,.29,.18);
+    cyl(leg,horn,0,-.44,.023,.064,.31,.043).rotation.x=-.61;
+    cyl(leg,0x876335,0,-.697,.047,.045,.32,.034).rotation.x=.39;
+    for(let t=-1;t<=1;t++)orb(leg,horn,t*.046,-.83,-.1,.034,.037,.153).rotation.y=-t*.32;
+  }
+  root.animate=(t,moving)=>{
+    const stride=moving?Math.sin(11*t):0;
+    body.position.y=.91+.047*Math.abs(stride)+.013*Math.sin(t*3);
+    neck.rotation.x=.1*Math.sin(t*4)-.19*Math.abs(stride);
+    neck.rotation.y=.27*Math.sin(t*1.6);
+    legs[0].rotation.x=stride*.5;legs[1].rotation.x=-stride*.5;
+  };
+  return root;
+}

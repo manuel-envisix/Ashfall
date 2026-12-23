@@ -214,3 +214,5 @@ export function trade(s, shop, id, buy) {
   return true;
 }
 export const salePrice=(s,it)=>s.story&&it.id==="potion"?1:it.value;
+items.feder={id:"feder",name:"Rostrote Schwungfeder",type:6,rank:1,icon:"BowArrow",value:4,
+  info:"Falk fertigt aus drei Federn und einem Wolfsfell einen Moosumhang."};

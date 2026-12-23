@@ -438,7 +438,7 @@ function tick(r, now) {
     for (let p of people) if (p.hp && dist(p, r.blast) < 4) affect(r, p, -56);
     r.blast = null;
   }
-  broadcast(r, { mobs: r.mobs, players: people, wave: r.wave, blast: r.blast });
+  broadcast(r, { mobs: r.mobs, players: people, wave: r.wave, blast: r.blast && {...r.blast,left:Math.max(0,r.blast.end-now)} });
 }
 setInterval(() => {
   for (let r of rooms.values()) tick(r, Date.now());

@@ -24,7 +24,7 @@ import {
   canvas,
   group,
   knight,
-  wolf,
+  wolf, ridgeRunner,
   draw,
   height,
   road,
@@ -37,7 +37,7 @@ const $ = (id) => document.getElementById(id),
   { sin, cos, min, max, hypot, PI } = Math;
 let self = knight(),
   warden = knight(0x27463b,0,"000000",{npc:"elric",stage:4,armed:true}),
-  enemies = Array.from({ length: 7 }, (_, i) => wolf(i === 6));
+  enemies = Array.from({ length: 7 }, (_, i) => i===4?ridgeRunner():wolf(i === 6));
 function place(o, x, z) {
   o.position.set(x, height(x, z) + 0.04, z);
 }
@@ -562,8 +562,8 @@ function dropLoot(id) {
   const types = [weapon(state), (story&&!story.done.H15?5:3), 4, 5],
     t = types[Math.floor(Math.random() * 4)];
   let contents = [];
-  if (!zone && !boss && state.lessons[1]) contents.push("pelt");
-  if (!zone) contents.push(boss ? "fang" : "pelt");
+  if (!zone && id!==4 && !boss && state.lessons[1]) contents.push("pelt");
+  if (!zone) contents.push(boss ? "fang" : id===4?"feder":"pelt");
   if (boss || Math.random() < (zone ? 0.48 : 0.12))
     contents.push(
       "g" +
@@ -1696,7 +1696,7 @@ const mobName = (i) =>
       ][i]
     : i === 6
       ? "Schwarzfang"
-      : "Waldwolf";
+      : i===4?"Rostläufer":"Waldwolf";
 function reward(xp, gold) {
   state.coins += gold;
   state.xp += xp;
@@ -1729,16 +1729,19 @@ function select(e) {
     '<div class="frame"><div class="caption"><strong>' +
     mobName(j) +
     '</strong><small id="distance"></small></div><div class="bar" id="enemyHP"></div><div id="victim"></div></div><div id="foeIcon">' +
-    icon(zone ? "VisoredHelm" : "WolfHead", "#e7b6a0") +
+    icon(zone ? "VisoredHelm" : j===4?"BowArrow":"WolfHead", "#e7b6a0") +
     '</div><b id="foeLevel">' +
     unitLevel(e) +
     '</b><small id="enemyEffects"></small>';
   bar("enemyHP", e.hp, e.max);
 }
 function nearby() {
-  return enemies
-    .filter((e) => e.visible && dist(e) < 34)
-    .sort((a, b) => dist(a) - dist(b));
+  function score(e){
+    const dx=e.position.x-self.position.x,dz=e.position.z-self.position.z;
+    const facing=-(dx*sin(yaw)+dz*cos(yaw))/max(.01,dist(e));
+    return dist(e)+(facing<.15?35:0)-(e.victim===myId?9:0);
+  }
+  return enemies.filter(e=>e.visible&&dist(e)<34).sort((a,b)=>score(a)-score(b));
 }
 function send(o) {
   if (sock?.readyState === 1) sock.send(JSON.stringify(o));
@@ -1812,7 +1815,10 @@ function connect() {
       if (focus && !team.some((p) => p.id === focus)) focus = null;
       roster(team);
       warning.visible = !!d.blast;
-      if (d.blast) warning.position.set(d.blast.x, 0.096, d.blast.z);
+      if (d.blast) {
+        warning.position.set(d.blast.x, 0.096, d.blast.z);
+        warning.userData.deadline=now+(d.blast.left??Math.max(0,d.blast.end-Date.now()))/1000;
+      }
       d.mobs.forEach(
         ({ x, z, h, id, max, wave: phase, victim, tauntLeft, slowLeft }) => {
           let e = enemies[id];
@@ -1934,11 +1940,11 @@ function connect() {
       dropLoot(d.kill);
       if (zone) advance([8, 8, 9, 10, 10, 11][d.kill]);
       else if (d.kill === 6) advance(13);
-      else {
+      else if(d.kill!==4) {
         advance(7);
         advance(12);
       }
-      if(!zone)onKill(story,d.kill===6?"boss":"wolf");
+      if(!zone&&d.kill!==4)onKill(story,d.kill===6?"boss":"wolf");
       log(mobName(d.kill) + " besiegt.", "#f9ce79");
       reward(zone ? 12 : d.kill === 6 ? 55 : 22, 0);
     }
@@ -2693,6 +2699,13 @@ function guild(owner, add, btn, near) {
   let n = teachers.indexOf(owner),
     job = 14 + n;
   if (n < 0) return;
+  if(n===1){
+    add("<h3>Federn vom Osthang</h3><p>„Die Rostläufer jagen östlich des Sees. Drei Schwungfedern und ein Wolfsfell halten dir den Regen vom Rücken.“</p>");
+    btn("Moosumhang nähen · "+amount(state,"feder")+"/3 Federn · "+amount(state,"pelt")+"/1 Fell",()=>{
+      if(!near()||amount(state,"feder")<3||!amount(state,"pelt"))return notify("Noch nicht genug Material");
+      addItem(state,"feder",-3);addItem(state,"pelt",-1);loot("g41");reopen();
+    });
+  }
   let done = status(job) === "closed";
   let reopen = () => {
     update();
@@ -3441,7 +3454,8 @@ function frame(ms) {
       e.position.y += e.to.jump || 0;
       e.animate(now, hypot(a, b) > 0.1, now - (e.attack || -1) < 0.27 ? 1 : 0,{carry:!!e.to.look?.carry});
       label(e.tag, e, 2.2);
-    } else if (hypot(a, b) > 0.014) {
+    } else if(e===surface[4]&&hypot(a,b)<=.014)e.animate(now,false);
+    else if (hypot(a, b) > 0.014) {
       e.rotation.y = Math.atan2(-a, -b);
       e.animate(now, true, 0);
     }
@@ -3466,6 +3480,13 @@ function frame(ms) {
     o.title.style.setProperty("--life", (o.hp / o.max) * 100 + "%");
   });
   $("danger").hidden = !warning.visible;
+  if(warning.visible){
+    const left=max(0,warning.userData.deadline-now);
+    const danger=dist(warning)<4;
+    $("danger").textContent=(danger?"Ausweichen!":"Außer Reichweite")+" · Ritual "+left.toFixed(1).replace(".",",")+" s";
+    $("danger").style.color=danger?"#ff9479":"#b9efb2";
+    $("danger").style.background="linear-gradient(90deg,#71251ecd "+(100*min(1,left/2.6))+"%,#160f13db 0)";
+  }
   ring.visible = !!target;
   if (target) {
     ring.position.copy(target.position);

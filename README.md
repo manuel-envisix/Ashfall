@@ -1,5 +1,7 @@
 # Ashfall – Die achte Marke
 
+Am Osthang jagt der Rostläufer. Bringe Falk drei Schwungfedern und ein Wolfsfell für einen Moosumhang. Tab bevorzugt Gegner vor dir. Im Chor zeigt das Ritual die verbleibende Zeit und meldet, ob du sicher stehst.
+
 Neue Figuren beginnen mit Namenswahl, sechs Klassen und vier Haarfarben. Mit C öffnest du den Charakterbogen samt Beutel. Ziehe Kleidung auf den Platz oder zurück in den Beutel. Rechtsklick auf Gegenstände wechselt die Ausrüstung. Rechtsklick auf Figuren und Beutetruhen interagiert in Reichweite.
 
 **Spielbarer Prototyp · Richtung A**. Starte mit Node.js 22 oder neuer. Im Git-Checkout zuerst `npm ci`, dann `npm start`. Im fertigen ZIP genügt `node server.cjs`. Öffne http://localhost:3000.
