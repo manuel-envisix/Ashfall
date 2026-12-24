@@ -39,7 +39,7 @@ const { chromium } = require("playwright"),
           stage: 1,
         });
     });
-    await p.goto("http://127.0.0.1:3000");
+    await p.goto("http://127.0.0.1:3000");await p.click("#guest");await p.click("#roster button");
     const press = (k) => p.keyboard.press(k),
       get = () => p.evaluate(() => sim.state),
       act = (label) =>
@@ -90,7 +90,7 @@ const { chromium } = require("playwright"),
     await p.evaluate(() => sim.move(-1));
     await capture("inventory.jpg");
     await act("Anlegen");
-    await p.reload();
+    await p.reload();await p.click("#guest");await p.click("#roster button");
     await p.waitForFunction(() => window.sim);
     assert.deepEqual((await get()).gear, [2, 0, 0, 2, 4, 3]);
     assert.equal((await get()).coins, 87);

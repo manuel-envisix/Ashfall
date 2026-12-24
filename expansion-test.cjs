@@ -32,7 +32,7 @@ const { chromium } = require("playwright"),
     );
     // The pre-campaign journal remains playable in existing saves.
     await p.addInitScript(()=>{localStorage.ashfall??=JSON.stringify({name:"Aldric",stage:0})});
-    await p.goto("http://127.0.0.1:3000");
+    await p.goto("http://127.0.0.1:3000");await p.click("#guest");await p.click("#roster button");
     const press = (k) => p.keyboard.press(k);
     await p.waitForFunction(() => window.sim);
     const visit = async () => {
@@ -51,17 +51,13 @@ const { chromium } = require("playwright"),
     await p.getByText("Abgeben · Bittere Medizin").click();
     assert.equal(await p.evaluate(() => sim.state.xp), 45);
     console.log("Gathering quest passed");
-    await press("c");
-    await p.getByText("Spielstände", { exact: true }).click();
-    await p.getByText("2 · Charakter erstellen").click();
-    await p.waitForSelector("#choices button");
-    assert.equal(await p.evaluate(() => sim.state.xp), 0);
+    await press("h");
     for (let i of [1, 2, 3, 4, 0, 5]) {
       await p.locator("#choices button").nth(i).click();
       assert.equal(await p.evaluate(() => sim.state.spec), i);
       if (i !== 5) await press("h");
     }
-    console.log("All six specializations and character slots passed");
+    console.log("All six specializations passed");
     await press("j");
     await p.getByText("Mit Gefährten betreten").click();
     await p.waitForFunction(() => sim.zone && sim.others.size === 4);

@@ -1,0 +1,6 @@
+*
+!dienst.cjs
+!public/
+!public/**
+!licenses/
+!licenses/**

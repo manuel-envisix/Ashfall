@@ -18,7 +18,7 @@ import {
 } from "./items";
 import { begin, onKill, levelCap, missions, chapter, chapterNames } from "./kampagne";
 import { journey } from "./reise";
-import { setWorkshop, obstructed, blocks, quality, portrait, marketStand } from "./world";
+import { setWorkshop, reduceLoad, obstructed, blocks, quality, portrait, marketStand } from "./world";
 import * as T from "three";
 import {
   scene,
@@ -48,10 +48,7 @@ place(warden, -2.8, -1);
 warden.rotation.y = 3.65;
 enemies.forEach((e) => (e.visible = false));
 document.body.classList.toggle("wander", localStorage.wander === "1");
-const slot = Number(sessionStorage.slot ?? localStorage.lastSlot ?? 0),
-  saveKey = (i) => (i ? "ashfall" + i : "ashfall");
-sessionStorage.slot = slot;
-const saved = JSON.parse(localStorage[saveKey(slot)] || "null");
+const saved=JSON.parse(window.initialHero);
 const fresh = !saved;
 let state = {
   name: "Aldric",
@@ -896,7 +893,7 @@ function characterMenu(p, add, btn, refresh) {
     b.onclick = fn;
     p.querySelector(".sheetLinks").append(b);
   };
-  link("Spielstände", () => panel(8));
+
   link("Klassen [H]", () => panel(9));
   link("Rucksack [B]", () => panel(1));
   link("Umbenennen", () => {
@@ -1689,12 +1686,12 @@ function notify(s) {
 function update() {
   stats();
   objectives();
-  localStorage[saveKey(slot)] = JSON.stringify(state);
+  window.storeHero(state);
 }
 update();
 log("Willkommen in der Aschenmark.", "#ffd47d");
 log("Umschalt + M öffnet die Karte mit den Lehrmeistern.", "#b6d6a0");
-log(story?"Mit F interagieren · L öffnet dein Tagebuch.":"Freies Spiel · Die achte Marke über C in einem neuen Spielstand beginnen.");
+log(story?"Mit F interagieren · L öffnet dein Tagebuch.":"Freies Spiel · Die achte Marke über die Charakterauswahl beginnen.");
 const dist = (o) =>
   hypot(self.position.x - o.position.x, self.position.z - o.position.z);
 let target = null,
@@ -2621,10 +2618,13 @@ function panel(i) {
         " · Wechseln und neu laden",
       () => {
         localStorage.landscape = blocks ? "highlands" : "blocks";
-        location.reload();
+        window.leaveGame();
       },
     );
-    btn("Ton · " + (volume ? "An" : "Aus"), () => {
+    btn("Musik · "+(localStorage.music==="off"?"Aus":"An"),()=>{
+      $("song").click();refresh();
+    });
+    btn("Effekte · " + (volume ? "An" : "Aus"), () => {
       volume = !volume;
       localStorage.sound = volume ? "on" : "off";
       refresh();
@@ -2647,9 +2647,9 @@ function panel(i) {
       if (zone) send({ join: "" });
       else cast(9);
     });
-    btn("Spielstände", () => panel(8));
+    btn("Zur Charakterauswahl",window.leaveGame);
     add(
-      "<small>Dein Fortschritt wird auf diesem Gerät gespeichert. Die Welt läuft im Menü weiter.</small>",
+      "<small>Automatisches Speichern · Gast lokal, Konto auf dem Server. Die Welt läuft im Menü weiter.</small>",
     );
   }
   if (i === 7)
@@ -2657,34 +2657,7 @@ function panel(i) {
       "H &nbsp; Klassen • J &nbsp; Verlies<br>W / S &nbsp; Vorwärts / rückwärts<br>A / D &nbsp; Drehen • Q / E &nbsp; Seitwärts<br>Rechts ziehen &nbsp; Drehen und umsehen<br>Links ziehen &nbsp; Kamera schwenken<br>Beide Maustasten &nbsp; Vorwärts<br>Mausrad &nbsp; Abstand<br>Leertaste &nbsp; Springen • Num &nbsp; Dauerlauf • Num / &nbsp; Gehen<br>Tab / Umschalt Tab &nbsp; Ziel wechseln<br>Rechtsklick &nbsp; Angreifen oder ansprechen<br>F8 &nbsp; Reisemodus • Umschalt + M &nbsp; Karte<br>F &nbsp; Interagieren • Umschalt + F &nbsp; Beute im Umkreis • T &nbsp; Autoangriff<br>1 – = &nbsp; Aktionsleiste · Zum Sortieren ziehen<br>O &nbsp; Gruppe • /p &nbsp; Gruppenchat<br>F2 – F6 &nbsp; Heilziel • G &nbsp; Ziel übernehmen<br>V &nbsp; Gegnernamen • Umschalt + Rechtsklick &nbsp; Alles plündern<br>Eingabe &nbsp; Chat • Esc &nbsp; Abbruch / Menü<h3>Fenster</h3>" +
         menus.map((a) => a[2] + " &nbsp; " + a[1]).join("<br>"),
     );
-  if (i === 8) {
-    add("<p>Ein freier Platz beginnt die Geschichte „Die achte Marke“. Bisherige Charaktere behalten ihre Aufträge.</p>");
-    add(
-      "Bis zu fünf Charaktere auf diesem Gerät. Beim Wechsel verlässt du deine Gruppe.",
-    );
-    for (let n = 0; n < 5; n++) {
-      let data = JSON.parse(localStorage[saveKey(n)] || "null");
-      let b = document.createElement("button");
-      b.textContent =
-        (n === slot ? "✓ " : "") +
-        (n + 1) +
-        " · " +
-        (data
-          ? data.name +
-            " · " +
-            (data.story?"Die achte Marke":roles[data.spec || 0].name) +
-            " · Stufe " +
-            data.level
-          : "Charakter erstellen");
-      b.onclick = () => {
-        if (n === slot) return panel(0);
-        localStorage.lastSlot = sessionStorage.slot = n;
-        if (!data) sessionStorage.create = "yes";
-        location.reload();
-      };
-      p.append(b);
-    }
-  }
+
 }
 $("player").onclick = () => panel(0);
 $("mini").onclick = () => panel(4);
@@ -3233,7 +3206,7 @@ function talk() {
 }
 tag.onclick = $("prompt").onclick = talk;
 document.addEventListener("contextmenu",e=>{
-  const el=e.target.closest("#labels .tag,#prompt");
+  const el=e.target.closest?.("#labels .tag,#prompt");
   if(el){e.preventDefault();if(active<0)el.click()}
 });
 let downX,
@@ -3423,9 +3396,11 @@ let fps = 0,
   frames = 0,
   sample = 0;
 function frame(ms) {
+  if(document.hidden||state.creating){last=ms*.001;requestAnimationFrame(frame);return}
   frames++;
   if (ms - sample >= 1000) {
     fps = Math.round((frames * 1000) / (ms - sample));
+    if(sample&&quality()==="Auto"&&fps<28&&fps>0)reduceLoad();
     sample = ms;
     frames = 0;
   }
@@ -3476,7 +3451,7 @@ function frame(ms) {
   }
 
   self.rotation.y = heading;
-  self.animate(now, f || s, max(0, sin(min(1, (now - swing) * 2.6) * PI)),{carry:!!story?.carry});
+  self.animate(now, f || s, max(0, sin(min(1, (now - swing) * 1.98) * PI)),{air:jump,carry:!!story?.carry});
   if (!state.creating && now - lastSend > 0.075) {
     send({
       x,
@@ -3658,11 +3633,13 @@ function frame(ms) {
     hp = min(maxHP(), hp + dt * 4);
   bar("hp", hp, maxHP());
   bar("mana", mp, 100);
-  draw(now);
+  if(!state.creating)draw(now);
+  if(!$("gate").hidden)window.readyFrame();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
+if(state.creating)window.readyFrame();
 if(state.creating)builder(state,roles,self,portrait,()=>{
   hp=maxHP();loadout();update();notify("Willkommen am Rabenpass, "+state.name);
 },icon);

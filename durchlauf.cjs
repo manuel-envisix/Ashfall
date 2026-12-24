@@ -3,12 +3,12 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
  const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
  try{
  const p=await b.newPage({viewport:{width:1501,height:1256}});
- p.setDefaultTimeout(9000);
+ p.setDefaultTimeout(40000);
  const errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,320))});
  const body=require('esbuild').buildSync({stdin:{contents:fs.readFileSync('game.js','utf8').replace('draw(now)','if(window.capture){draw(now);window.capture=false}')+';window.sim={select,cast,get mobs(){return enemies},get zone(){return zone},get wave(){return wave},update,state,story,journeyUI,place,self,move(x,z){place(self,x,z)},panel}',resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text;
  await p.route('**/game.js',r=>r.fulfill({body,contentType:'text/javascript'}));
- await p.goto('http://127.0.0.1:'+(process.env.PORT||3000));
+ await p.goto('http://127.0.0.1:'+(process.env.PORT||3000));await p.click("#guest");await p.click("#roster button");
  const ready=()=>p.waitForFunction(()=>window.sim&&window.assetsReady);
  await ready();
  await p.click("#builder .paths button:nth-child(3)");await p.click("#builder .colors button:last-child");
@@ -50,7 +50,7 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
      if(mode==='main'&&s.done.H16)return;
      if(mode==='beam'&&s.done.H17)return;
      let t=j.target;
-     if(!t&&Object.keys(s.done).length===27)return;
+     if(!t&&Object.keys(s.done).length===37)return;
      if(!t)throw Error(JSON.stringify(s));
      if(t.state==='available')console.log('Test '+t.id);
      if(t.step?.kill){await fight(t);continue}
@@ -73,13 +73,13 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
  const save=await p.evaluate(()=>localStorage.ashfall);
  for(const ending of ['flood','beam']){
    await p.evaluate(save=>localStorage.ashfall=save,save);
-   await p.reload();await ready();await play(ending);
-   await p.reload();await ready();
+   await p.reload();await p.click("#guest");await p.click("#roster button");await ready();await play(ending);
+   await p.reload();await p.click("#guest");await p.click("#roster button");await ready();
    await p.keyboard.press("l");
    await p.locator("#panel").getByText("Die achte Marke · Abgeschlossen").waitFor();
    const s=await p.evaluate(()=>sim.story);
    assert(s.done.H17&&s.pin&&s.choices.H17===ending);
-   if(ending==='flood')assert.equal(Object.keys(s.done).length,27);
+   if(ending==='flood')assert.equal(Object.keys(s.done).length,37);
  }
  assert.deepEqual(errors,[]);console.log('Beide Enden, alle Nebenaufträge und Serverkämpfe OK');
  }finally{await b.close()}

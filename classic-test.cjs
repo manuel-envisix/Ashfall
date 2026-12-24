@@ -29,7 +29,7 @@ const { chromium } = require("playwright"),
     }
     // The pre-campaign journal remains playable in existing saves.
     await p.addInitScript(()=>{localStorage.ashfall??=JSON.stringify({name:"Aldric",stage:0})});
-    await p.goto("http://127.0.0.1:3000");
+    await p.goto("http://127.0.0.1:3000");await p.click("#guest");await p.click("#roster button");
     await p.waitForFunction(() => window.assetsReady);
     assert.equal(await p.locator("#actions button").count(), 12);
     await p.locator('[data-slot="0"]').dragTo(p.locator('[data-slot="1"]'));

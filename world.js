@@ -11,7 +11,7 @@ export const canvas = renderer.domElement;
 export const blocks = localStorage.landscape === "blocks";
 const gl = renderer.getContext(),
   info = gl.getExtension("WEBGL_debug_renderer_info"),
-  low =
+  low = localStorage.quality==="Performance" ||
     info &&
     /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
 export function quality(next) {
@@ -26,26 +26,35 @@ export function quality(next) {
   }
   return mode;
 }
+let autoScale=1;
+export function reduceLoad(){
+ if(autoScale<=.55)return;
+ autoScale=Math.max(.55,autoScale-.15);
+ renderer.shadowMap.enabled=false;
+ size();
+}
 function size() {
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+
   renderer.setPixelRatio(
     {
-      Performance: 0.55,
+      Performance: Math.min(.55,Math.sqrt(510000/(innerWidth*innerHeight))),
       Balanced: 0.85,
       High: Math.min(devicePixelRatio, 1.5),
-    }[quality()] ?? (low ? 0.72 : Math.min(devicePixelRatio, 1, Math.sqrt(2300000/(innerWidth*innerHeight)))),
+    }[quality()] ?? autoScale*(low ? 0.72 : Math.min(devicePixelRatio, 1, Math.sqrt(2300000/(innerWidth*innerHeight)))),
   );
+  renderer.setSize(innerWidth, innerHeight);
 }
 size();
 window.addEventListener("resize", size);
 canvas.addEventListener("webglcontextlost",event=>{
  event.preventDefault();
+ if(document.getElementById("lost"))return;
  const overlay=document.createElement("dialog");
  overlay.id="lost";
  overlay.innerHTML="<p>Die Grafikkarte hat die Verbindung verloren.</p><button>Mit reduzierter Grafik neu laden</button>";
- overlay.querySelector("button").onclick=()=>{localStorage.quality="Performance";location.reload()};
+ overlay.querySelector("button").onclick=()=>{localStorage.quality="Performance";window.leaveGame()};
  document.body.append(overlay);overlay.showModal();
 });
 canvas.addEventListener("webglcontextrestored",()=>{document.getElementById("lost")?.remove();renderer.shadowMap.needsUpdate=true;size()});
@@ -152,6 +161,12 @@ function materialMap(name, repeat = 1, linear = false) {
   const key = name + repeat + linear;
   if (files.has(key)) return files.get(key);
   let t = loader.load(name + ".webp", () => {
+    if(low && t.image.width>512){
+      const small=document.createElement("canvas");
+      small.width=512;small.height=Math.round(512*t.image.height/t.image.width);
+      small.getContext("2d").drawImage(t.image,0,0,small.width,small.height);
+      t.image=small;t.needsUpdate=true;
+    }
     renderer.shadowMap.needsUpdate = true;
   });
   t.colorSpace = linear ? T.NoColorSpace : T.SRGBColorSpace;
@@ -177,7 +192,7 @@ const timber = surfaceMap("oakwoodplanks", 0x543b2c),
   plaster = surfaceMap("roughplaster03", 0xede2c6, 2);
 const trunk = surfaceMap("pinebark", 0x967964, 2);
 function highlands() {
-  let terrain = new T.PlaneGeometry(112, 112, 256, 256).rotateX(-PI / 2);
+  let terrain = new T.PlaneGeometry(112, 112, low?144:256, low?144:256).rotateX(-PI / 2);
   const v = terrain.attributes.position,
     col = [];
   for (let i = 0; i < v.count; i++) {
@@ -330,7 +345,7 @@ function highlands() {
     };
   }
   let branch = patch(twigs, [0.293, 0.223, 0.348, 0.38], 22000);
-  for (let j = 0; j < (low ? 126 : 205); j++) {
+  for (let j = 0; j < (low ? 82 : 205); j++) {
     let x = (j % 2 ? 1 : -1) * (10.7 + rand() * 27),
       z = rand() * 73 - 55;
     if (basin(x, z) < 1.36||abs(x)<15) continue;
@@ -338,7 +353,7 @@ function highlands() {
     let y = height(x, z) - 0.52,
       h = 6 + rand() * 10;
     cyl(staticGroup, trunk, x, y + h * 0.46, z, 0.058, h, 0.27, 7);
-    for (let b = 0; b < (low ? 52 : 94); b++) {
+    for (let b = 0; b < (low ? 35 : 94); b++) {
       let a = b * 2.399 + j,
         k = rand(),
         u = 0.15 + 0.85 * k;
@@ -437,7 +452,7 @@ function highlands() {
   }
 
   let frond = patch(fern, [0.059, 0.02, 0.19, 0.945], 7000);
-  for (let i = 0; i < (low ? 300 : 640); i++) {
+  for (let i = 0; i < (low ? 170 : 640); i++) {
     let z = rand() * 57 - 42,
       x = road(z) + (i % 2 ? 1 : -1) * (2.18 + rand() * 8),
       y = height(x, z);
@@ -473,7 +488,7 @@ function highlands() {
     [0, 0, 1, 1],
     15000,
   );
-  for (let i = 0; i < (low ? 4400 : 7300); i++) {
+  for (let i = 0; i < (low ? 1900 : 7300); i++) {
     let z = rand() * 64 - 44,
       x = road(z) + (i % 2 ? 1 : -1) * (1.79 + rand() * 10),
       y = height(x, z);

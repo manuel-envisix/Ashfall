@@ -1,0 +1,29 @@
+services:
+  spiel:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: https://ashfall.envisix.at
+    volumes:
+      - saves:/data
+    ports:
+      - "127.0.0.1:3180:3000"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      spiel:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  saves:

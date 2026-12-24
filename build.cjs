@@ -20,3 +20,9 @@ require("esbuild").buildSync({
   minify: true,
   outfile: "public/game.js",
 });
+// Bundle ws for offline Docker builds. Keep its license alongside the distribution.
+fs.copyFileSync("node_modules/ws/LICENSE","licenses/ws.txt");
+require("esbuild").buildSync({
+  entryPoints:["server.cjs"],platform:"node",bundle:true,outfile:"dienst.cjs",
+  external:["utf-8-validate","bufferutil"]
+});

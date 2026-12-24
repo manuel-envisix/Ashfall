@@ -26,7 +26,7 @@ const { chromium } = require("playwright"),
     );
     // The pre-campaign journal remains playable in existing saves.
     await page.addInitScript(()=>{localStorage.ashfall??=JSON.stringify({name:"Aldric",stage:0})});
-    await page.goto("http://127.0.0.1:3000");
+    await page.goto("http://127.0.0.1:3000");await page.click("#guest");await page.click("#roster button");
     await page.waitForFunction(
       () => window.sim?.ready && sim.enemies[0].visible,
     );

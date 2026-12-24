@@ -1217,3 +1217,24 @@ export const stories = {
     coins: 5,
   },
 };
+
+// Five linked pairs. Each second errand remembers the first decision.
+const wege=[
+ ["N11","Nero","H02","Ein Wagen ohne Rad","Das linke Rad steckt noch an der Treppe. Der Bolzen ist fort.",[5.8,7.8],"Die Achse untersuchen","Eine Schnur hängt am Splint. Jemand hat damit einen Fischhaken befestigt.","Bram","Den Bolzen ersetzen","Einen Nagel opfern","Einen Holzstift schnitzen","Das Eisen hält bis zum Pass.","Holz quillt im Regen auf. Du musst es vor der Abfahrt ölen."],
+ ["N12","Bram","N11","Das Gewicht der Straße","Neros Fracht kippt zur Seite. Finde heraus, warum.",kran,"Die Ladeleine lösen","Unter den Decken liegt ein Sack voller Flusskiesel.","Nero","Über das Zusatzgewicht entscheiden","Kiesel am Tor abladen","Kiesel als Gegengewicht versetzen","Am Tor pflastert Jost die erste Pfütze zu.","Der Wagen steht gerade. Nero zieht die Bremse nach."],
+ ["N13","Lysa","H03","Der blaue Saum","In den Wäschekörben liegt ein Kinderhemd. Am Steg fehlt seit gestern eine Fahne.",steg,"Den Stoff vom Pfahl lösen","Die Fahne ist ein Ärmel. Der Saum trägt das Zeichen der Fährleute.","Falk","Eine Botschaft hinterlassen","Den Ärmel hissen","Das Zeichen in den Pfahl ritzen","Vom anderen Ufer hebt sich eine Laterne.","Eine frische Kerbe leuchtet im dunklen Holz."],
+ ["N14","Falk","N13","Licht im Schilf","Eine Fähre sucht nachts die alte Anlegestelle. Zeig ihr die Untiefe.",wehr,"Den alten Pegel lesen","Die gefährlichen Steine liegen jetzt dicht unter der Oberfläche.",steg,"Die Fahrrinne markieren","Schilfbündel auslegen","Eine Leine spannen","Der Fährmann winkt zwischen den Halmen.","Zwei Hände greifen nach dem Seil. Die Fähre läuft sicher ein."],
+ ["N15","Mara","H04","Salz auf der Zunge","Die Brunnen schmecken bitter. Bring eine Probe vom oberen Becken.",zisterne,"Die Flasche füllen","Auf dem Grund glänzt ein Streifen weißes Salz.","Bram","Den Rückstand prüfen","Über der Esse trocknen","Mit Kohle verreiben","Die Kruste knistert. Hier wurde Leder gegerbt.","Die Kohle färbt sich grün. Kupfer im Wasser."],
+ ["N16","Elric","N15","Der gesperrte Brunnen","Die Leute trinken weiter aus dem Becken. Am Markt fehlt ein Hinweis.",[1,4],"Die Tafel ausbessern","Der Regen hat die Schrift fortgewaschen. Nicht jeder kann lesen.","Lysa","Ein Warnzeichen wählen","Einen schwarzen Krug nähen","Ein rotes Kreuz sticken","Ein Kind erkennt den Krug noch vom Tor aus.","Die Wasserträger nehmen den Umweg."],
+ ["N17","Falk","H07","Der leere Köcher","Am Bogen steckt ein Pfeil im Türholz. Meine Leute haben dort nie geschossen.",bogen,"Die Befiederung lösen","Zwischen den Federn steckt ein zusammengerollter Schuldschein.","Nero","Den Schuldschein prüfen","Nero das Original geben","Eine Abschrift anfertigen","Nero faltet das Papier in vier Teile und steckt es ein.","Eine zweite Handschrift kommt zum Vorschein."],
+ ["N18","Nero","N17","Zins und Zunder","Die Quittung liegt zwischen alten Wachbüchern. Finde das Siegel.",archiv,"Im Wachbuch nachsehen","Auf dem Wachs prangt ein zerbrochener Kreis.","Elric","Die Schuld begleichen","Den Bürgen aufrufen","Die doppelte Buchung streichen","Ein alter Fuhrmann steht für seinen Sohn ein.","Elric streicht beide Einträge. Die Feder bricht."],
+ ["N19","Bram","H10","Die namenlose Glocke","Seit der Sturm das Dach hob, fehlt der Kapelle die Stimme.",kapelle,"Das Seil prüfen","Das Seil ist heil. Der Klöppel liegt zerbrochen auf der Schwelle.",stollen,"Ersatz für den Klöppel suchen","Einen Bohrkopf nehmen","Einen Eisenring bergen","Der Bohrkopf hat eine helle Schneide.","Der Ring klingt tief wie ein ferner Donner."],
+ ["N20","Lysa","N19","Die Stunde der Heimkehr","Die Glocke hängt wieder. Wer soll sie zuerst hören?",kapelle,"Das Seil einhängen","Ein leichter Zug genügt. Staub fällt aus den Fugen.",[1,4],"Den ersten Ruf festlegen","Zum Schichtwechsel läuten","Zum Abendessen läuten","Die Arbeiter legen gemeinsam die Werkzeuge ab.","Türen öffnen sich. Brot und Schüsseln wandern über die Straße."]
+];
+for(const [id,owner,after,title,intro,at,label,text,to,decision,a,b,left,right] of wege){
+ const previous=stories[after];
+ stories[id]={owner,after,title,xp:35,coins:7,
+  intro:c=>after.startsWith("N")?previous.end(c)+" "+intro:intro,
+  steps:[ort(at,label,text),ort(to,decision,"Wie gehst du vor?",{choices:[wahl("a",a,left),wahl("b",b,right)]})],
+  end:c=>c[id]==="a"?left:right};
+}

@@ -134,7 +134,7 @@ export function journey(state,api){
       add('<div class="chapterId">Die achte Marke · Kapitel '+(1+chapter(s))+'</div><h3>'+chapterNames[chapter(s)]+'</h3>');
       if(s.done.H17){
         const count=Object.keys(s.done).filter(k=>k.startsWith("N")).length;
-        add("<h3>Die achte Marke · Abgeschlossen</h3><p>"+epilogue(s).join("</p><p>")+"</p><strong>Nebengeschichten · "+count+" von 10</strong>");
+        add("<h3>Die achte Marke · Abgeschlossen</h3><p>"+epilogue(s).join("</p><p>")+"</p><strong>Nebengeschichten · "+count+" von 20</strong>");
       }
       if(s.carry)btn("Ballen beim Wagen absetzen [X]",drop);
     }

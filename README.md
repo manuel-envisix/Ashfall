@@ -1,16 +1,18 @@
 # Ashfall – Die achte Marke
 
+Beim Start ein Konto erstellen oder „Lokale Charaktere“ wählen. Über Esc kommst du zurück zur Auswahl. Musik und Effekte sind getrennt schaltbar. Bei Grafikproblemen vor dem Start „Reduzierte Grafik“ aktivieren. Für den geschlossenen Test siehe [Pre-Release](PRE-RELEASE.md).
+
 Im Chor führen türkisfarbene Kreise zu vier Handrädern. Mit F kann die Gruppe einmal je Kammer die Wachen verlangsamen, Veyr unterbrechen, die Zwillinge blockieren oder die Gruppe heilen. Umschalt + F leert alle persönlichen Truhen in Reichweite. Unter Esc lässt sich das Sammeln beim Öffnen einer Truhe dauerhaft einschalten.
 
 Am Osthang jagt der Rostläufer. Bringe Falk drei Schwungfedern und ein Wolfsfell für einen Moosumhang. Tab bevorzugt Gegner vor dir. Im Chor zeigt das Ritual die verbleibende Zeit und meldet, ob du sicher stehst.
 
 Neue Figuren beginnen mit Namenswahl, sechs Klassen und vier Haarfarben. Mit C öffnest du den Charakterbogen samt Beutel. Ziehe Kleidung auf den Platz oder zurück in den Beutel. Rechtsklick auf Gegenstände wechselt die Ausrüstung. Rechtsklick auf Figuren und Beutetruhen interagiert in Reichweite.
 
-**Spielbarer Prototyp · Richtung A**. Starte mit Node.js 22 oder neuer. Im Git-Checkout zuerst `npm ci`, dann `npm start`. Im fertigen ZIP genügt `node server.cjs`. Öffne http://localhost:3000.
+**Spielbarer Prototyp · Richtung A**. Starte mit Node.js 24 oder neuer. Im Git-Checkout zuerst `npm ci`, dann `npm start`. Im fertigen ZIP genügt `node server.cjs`. Öffne http://localhost:3000.
 
 Heb mit **F** die Plane an, gehe mit **W** durchs Tor und sprich rechts mit Lysa. Nimm ihren Auftrag ausdrücklich an. Die goldene Raute auf der Karte zeigt den nächsten Ort. Mit **L** wechselst du den verfolgten Auftrag. **X** setzt den Ballen ab, du kannst ihn am Wagen wieder aufnehmen. Nach der Abgabe kannst du die Jacke sofort oder später mit **B** anziehen.
 
-Es gibt 17 Hauptaufträge und zehn Wahlgeschichten. Die Waffe kommt bei der sechsten Aufgabe, die Klassenwahl nach der zwölften. Bei Lysa nimmt man den Auftrag für den Chor an. Der Ausgang der Geschichte bleibt persönlich. Alte Charaktere behalten ihr freies Spiel. Für die Kampagne über C → Spielstände einen freien Platz wählen.
+Es gibt 17 Hauptaufträge und zwanzig Wahlgeschichten. Die Waffe kommt bei der sechsten Aufgabe, die freie Spezialisierung nach der zwölften. Bei Lysa nimmt man den Auftrag für den Chor an. Der Ausgang der Geschichte bleibt persönlich. Alte Charaktere behalten ihr freies Spiel. Für die Kampagne bei der Anmeldung einen freien Platz wählen.
 
 [Plan und Richtung A](Planung/Richtung-A.md) · [Kampagne](Planung/02_Arbeitsbuch.md)
 
@@ -70,7 +72,7 @@ Ziehe Fähigkeiten auf andere Plätze der Aktionsleiste, um sie zu tauschen. Unt
 
 ## Stand des Prototyps
 
-Der Rabenpass ist ein begrenztes Gebiet. Gebäude haben einfache Kollisionsflächen. Viele Dekorationen sind durchlässig. Die Festung am Horizont ist Kulisse. Die Menüs pausieren das Spiel nicht. Spielstände liegen im Browser und sind an die jeweilige Adresse gebunden. Nach dem Neuladen beginnt der Charakter wieder am Markt. Der Server steuert Gegner, Gruppen und Instanzen, vertraut aber den Angaben der Clients zu Bewegung, Leben und Schaden. Es gibt keine Konten oder zentrale Datenbank. Nutze den Server nur in vertrauenswürdigen Netzwerken.
+Der Rabenpass ist ein begrenztes Gebiet. Gebäude haben einfache Kollisionsflächen. Viele Dekorationen sind durchlässig. Die Festung am Horizont ist Kulisse. Die Menüs pausieren das Spiel nicht. Gastspielstände liegen im Browser und sind an die jeweilige Adresse gebunden. Nach dem Neuladen beginnt der Charakter wieder am Markt. Der Server steuert Gegner, Gruppen und Instanzen, vertraut aber den Angaben der Clients zu Bewegung, Leben und Schaden. Konten und ihre fünf Spielplätze liegen in SQLite. Nutze den Server nur in vertrauenswürdigen Netzwerken.
 
 ## Entwicklung und Quellen
 
@@ -89,6 +91,6 @@ Bei gestartetem Spielserver führt `npm run test:story` die Datenprüfung und de
 - Hebe mit F die Plane an und sprich bei Lysa am Speicher vor. Im Tagebuch (L) kannst du jederzeit wieder die Hauptgeschichte verfolgen. Mit X legst du den Ballen ab und kannst ihn am Wagen erneut aufnehmen.
 - Beim sechsten Auftrag erhältst du deine erste Waffe. Wähle mit Tab einen Gegner und greife mit 1 an. Erst nach Annahme der jeweiligen Aufgabe zählen die Siege.
 - Nimm „Der versunkene Chor“ bei Lysa an. Über J oder einen Klick auf das Ziel öffnest du das Verlies. Mit Gefährten lassen sich die vier Kämpfe auch allein spielen. Nach dem Sieg kehrst du über J zum Rabenpass zurück und meldest dich wieder bei Lysa.
-- Am Wehr ist die Wahl endgültig. Nach Abgabe des letzten Auftrags hält L den Epilog fest. Die zehn Nebengeschichten bleiben spielbar. Ein später abgeschlossener Auftrag verändert die letzte Nacht im Schichtbuch nicht.
+- Am Wehr ist die Wahl endgültig. Nach Abgabe des letzten Auftrags hält L den Epilog fest. Die zwanzig Nebengeschichten bleiben spielbar. Ein später abgeschlossener Auftrag verändert die letzte Nacht im Schichtbuch nicht.
 
 Für den längeren Test auf einem separaten lokalen Server in einem Terminal `PORT=3146 node server.cjs` starten und in einem zweiten `PORT=3146 npm run test:durchlauf` ausführen. Dafür muss Chromium unter /usr/bin/chromium installiert sein. Der Test versetzt die Figur zwischen Zielen und deaktiviert die laufende 3D-Ausgabe. Er spielt mit echten Serverkämpfen bis nach dem Chor, lädt diesen Testspielstand für beide Ausgänge und prüft das Tagebuch nach erneutem Laden. Die Datenprüfung kontrolliert die Erreichbarkeit der Gesprächs- und Auftragsorte auf dem Kollisionsraster in Viertelmeterschritten.

@@ -30,7 +30,7 @@ const {
 } = out.exports;
 const ids = Object.keys(missions);
 assert.equal(main.length, 17);
-assert.equal(ids.length, 27);
+assert.equal(ids.length, 37);
 const side = ids.filter((id) => id.startsWith("N"));
 const seen = new Set(),
   variants = new Set();
@@ -111,14 +111,14 @@ for (let route = 0; route < 4; route++) {
     assert.equal(mainId(s), id);
     play(id);
     if (route !== 3)
-      for (const n of side) if (missions[n].after === id) play(n);
+      for (const n of side) if (!s.done[n] && s.done[missions[n].after]) play(n);
   }
   const ending=epilogue(s);
   assert.equal(s.seatAtDawn,route!==3);
   if (route === 3) for (const n of side) play(n);
   assert.deepEqual(epilogue(JSON.parse(JSON.stringify(s))),ending);
   assert.equal(mainId(s), undefined);
-  assert.equal(Object.keys(s.done).length, 27);
+  assert.equal(Object.keys(s.done).length, 37);
 }
 for (const q of Object.values(missions))
   for (const step of q.steps) {
@@ -127,7 +127,7 @@ for (const q of Object.values(missions))
       assert(variants.has(choice), choice.label);
   }
 console.log(
-  "Alle 27 Geschichten mit " +
+  "Alle 37 Geschichten mit " +
     seen.size +
     " Schritten und " +
     variants.size +

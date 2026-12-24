@@ -1,11 +1,13 @@
+const accounts=require("./konten.cjs");
 const chambers=require("./kammern.json");
 const http = require("http"),
   fs = require("fs"),
   { WebSocketServer } = require("ws");
 const server = http.createServer((req, res) => {
+  if(req.method==="POST")return accounts(req,res);
   let path = req.url.split("?")[0].slice(1) || "index.html";
   if (
-    !/^[a-z0-9]+\.(html|js|css|woff2|webp)$/.test(path) ||
+    !/^[a-z0-9]+\.(html|js|css|woff2|mp3|webp)$/.test(path) ||
     !fs.existsSync("public/" + path)
   )
     return res.writeHead(404).end();
@@ -13,6 +15,7 @@ const server = http.createServer((req, res) => {
     "content-type",
     {
       html: "text/html",
+      mp3:"audio/mpeg",
       js: "text/javascript",
       css: "text/css",
       webp: "image/webp",
@@ -218,7 +221,7 @@ function strike(r, p, m, n, skill, w) {
     }
   }
 }
-new WebSocketServer({ server, maxPayload: 1024 }).on("connection", (w) => {
+new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({origin})=>!process.env.PUBLIC_ORIGIN||origin===process.env.PUBLIC_ORIGIN }).on("connection", (w) => {
   let p = {
       id: ++seq,
       x: 0,

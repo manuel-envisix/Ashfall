@@ -13,3 +13,9 @@ Planung/Bildfreigabe/Ashfall_Bildband.pdf
 .aws/
 .agents/
 .codex/
+
+*.sqlite*
+/Rabenpass.*
+
+.env
+.env.*

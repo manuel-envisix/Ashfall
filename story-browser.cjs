@@ -8,7 +8,7 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,320))});
  const body=require('esbuild').buildSync({stdin:{contents:fs.readFileSync('game.js','utf8').replace('draw(now)','if(window.capture){draw(now);window.capture=false}')+';window.sim={onKill,dropLoot,drops,enemies,update,state,story,journeyUI,place,self,move(x,z){place(self,x,z)},panel}',resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text;
  await p.route('**/game.js',r=>r.fulfill({body,contentType:'text/javascript'}));
- await p.goto('http://127.0.0.1:'+(process.env.PORT||3000));
+ await p.goto('http://127.0.0.1:'+(process.env.PORT||3000));await p.click("#guest");await p.click("#roster button");
  const ready=()=>p.waitForFunction(()=>window.sim&&window.assetsReady);
  await ready();
  await p.click("#builder .paths button:nth-child(3)");await p.click("#builder .colors button:last-child");
@@ -31,7 +31,7 @@ const {chromium}=require("playwright"),fs=require("fs"),assert=require("node:ass
  await move(5.8,7.8);await press('f');await click("Den Ballen");
  await move(6.5,2);await press('f');await click("Hakenbrett");
  await visit();await click("Abgeben");
- await p.reload();await ready();
+ await p.reload();await p.click("#guest");await p.click("#roster button");await ready();
  assert(await p.evaluate(()=>sim.state.bag.jacke===1&&sim.story.coat==="leinen"));
  await press('b');await p.locator('[data-key="jacke"]').click();await click("Anlegen");await press("Escape");
  assert(await p.evaluate(()=>sim.story.coat==="jacke"));

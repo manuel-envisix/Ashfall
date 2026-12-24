@@ -21,7 +21,7 @@ function matLibrary(){
   let map=new T.DataTexture(rgb,size,size);map.name=name;
   map.wrapS=map.wrapT=T.RepeatWrapping;map.generateMipmaps=true;
   map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true;
-  return new T.MeshStandardMaterial({name,map,bumpMap:map,bumpScale:bump,metalness,roughness,vertexColors:true,side:T.DoubleSide});
+  return new T.MeshStandardMaterial({name,map,bumpMap:localStorage.quality==="Performance"?null:map,bumpScale:bump,metalness,roughness,vertexColors:true,side:T.DoubleSide});
  }
  const fabric=surface('Leinen und Wolle',256,(x,y,r)=>.53+.47*r+.082*cos(x*PI*.5)+.07*sin(y*PI*.5)+.045*sin(x*PI/8+sin(y*PI/16))+.05*sin(y*PI/32)*cos(x*PI/16),.005,.94)
  const leather=surface('Leder',256,(x,y,r)=>.64+r*.35+.08*sin(.19635*y+sin(x*.14726)*3)*cos(.14726*x+sin(y*.24544)*3),.003,.64);
@@ -696,7 +696,7 @@ function pose(data,s,t,moving,attack,args,actor){
   s.dirZ=(dz*cos(yaw)+dx*sin(yaw))/d
  }
  let run=smoothstep(s.speed,2.4,5.5)
- let stride=.54+run*.46
+ let stride=.69+run*.59
  s.step+=PI*(d+abs(turn)*.12)/stride
  s.x=actor.position.x;s.z=actor.position.z;s.t=t;s.yaw=yaw
  let motion=s.moving,phase=s.step,wave=cos(phase)*motion,step=abs(sin(phase))*motion
@@ -721,20 +721,25 @@ function pose(data,s,t,moving,attack,args,actor){
  const stance=bram?.081:npc?.048:.029
  let targetFeet=[]
  for(let side of [-1,1]){
-  let lead=wave*side,off=max(0,side*sin(phase))*motion
-  let wx=side*(.096*w+stance)+lead*s.dirX*stride*.47
-  let wz=side*.035+lead*s.dirZ*stride*.47
+  // Grounded foot travels backwards at walking speed, the other recovers in the air.
+  const cycle=(phase/tau+(side<0?.5:0))%1
+  const support=.5-.11*run, swing=clamp((cycle-support)/(1-support),0,1)
+  let lead=(cycle<support?1-2*cycle/support:2*smoothstep(swing,0,1)-1)*motion
+  let off=sin(PI*swing)*motion
+  const air=min(1,(args.air||0)*4)
+  let wx=side*(.096*w+stance)+lead*s.dirX*stride*support
+  let wz=side*.035+lead*s.dirZ*stride*support
   let dy=0
   if(args.ground){
    let hx=actor.position.x+cos(yaw)*wx+sin(yaw)*wz,hz=actor.position.z-sin(yaw)*wx+cos(yaw)*wz
    let delta=args.ground(hx,hz)-args.ground(actor.position.x,actor.position.z)
    if(Number.isFinite(delta))dy=clamp(delta,-.16,.19)
   }
-  targetFeet.push(v(wx,.078+dy+off*(.134+.18*run),wz))
+  targetFeet.push(v(wx,.078+dy+off*(.165+.11*run)+air*(side<0?.19:.09),wz+air*side*.17))
  }
  let hips=b.hips
  let floor=min(targetFeet[0].y,targetFeet[1].y)-.078
- hips.position.set(.011*sin(phase)*motion+.008*sin(t*.79),.903+min(.025,floor)*.7+heave-.045*motion+.052*step-.229*bend-.468*rise,.085*bend+.17*rise)
+ hips.position.set(.011*sin(phase)*motion+.008*sin(t*.79),.903+min(.025,floor)*.7+heave-.074*motion+.068*step-.229*bend-.468*rise,.085*bend+.17*rise)
  hips.rotation.set(0,.084*wave,.023*wave)
  b.chest.rotation.set(-.025-.14*run-.073*s.carry-.41*bend-.43*rise-.16*attack-.086*bram+.005*sin(t*2.79),-.17*wave-.49*attack+.063*sin(t*1.12+o.seed),.023*sin(t*1.13))
  b.head.rotation.set(-.012-.08*bram-.165*lysa-.07*check+.119*s.talk+.039*sin(t*2)+.087*run,.17*sin(.8*t+.3*o.seed)+.18*wave+.39*attack,.038*sin(.97*t))
@@ -748,7 +753,7 @@ function pose(data,s,t,moving,attack,args,actor){
   let thigh=b['thigh'+side],calf=b['calf'+side],foot=b['foot'+side]
   let origin=thigh.position.clone().applyQuaternion(hips.quaternion).add(hips.position)
   let ftarget=targetFeet[side<0?0:1]
-  solve(thigh,calf,foot,origin,ftarget,v(.18*side,0,-1),hips.quaternion,rot(-.26*max(0,side*sin(phase))*motion,-side*.088))
+  solve(thigh,calf,foot,origin,ftarget,v(.18*side,0,-1),hips.quaternion,rot(-.49*max(0,-side*sin(phase))*motion,-side*.088))
   const arm=b['arm'+side],elbow=b['elbow'+side],hand=b['hand'+side]
   let shoulder=arm.position.clone().applyQuaternion(chestRot).add(chestPos)
   let wrist=v(side*(.273*w+.027*motion),.884+.043*step+.131*run+.13*wave*wave,-.053+side*wave*(.259+.094*run)-run*.16)
@@ -757,9 +762,12 @@ function pose(data,s,t,moving,attack,args,actor){
    wrist.x+=side*.071;wrist.y+=.077;wrist.z-=.105
    grip=side>0||o.spec===0?.94:0;pitch=.03
    if(o.spec>=2){pitch=0;wrist.y+=.105}
-   if(side>0&&attack){
-    wrist.lerp(v(.064,1.371,-.591),attack)
-    pitch+=.53*attack
+   if(attack){
+    const goal=o.spec<2?(side>0?v(-.11,1.24,-.56):v(-.35,1.22,-.28)):
+      o.spec<4?(side>0?v(.11,1.43,-.535):v(-.26,1.48,-.10)):
+      v(side*.225,side>0?1.63:1.28,-.48)
+    wrist.lerp(goal,attack)
+    pitch+=(o.spec<2?1.02:o.spec<4?.06:.38)*attack
    }
   }else if(attack&&side>0){wrist.lerp(v(.11,1.316,-.556),attack);grip=attack}
   if(bram){

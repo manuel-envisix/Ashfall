@@ -1497,3 +1497,15 @@ body.wander #labels .tag:not(.marked):not(.hit) {
 #panel [draggable=true]{cursor:grab}
 #panel.dragging .bagGrid,#panel.dragging #wear,#panel.dragging .gearRow{outline:1px solid #f1d08c}
 #lever{position:absolute;right:13px;top:355px;background:#102123dc;color:#b1f1db;border:1px solid #927952;padding:9px 14px;font:15px Georgia}
+#gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:linear-gradient(125deg,#0d1117ee,#2125219c,#0d1016ed),url(sky.webp) center/cover;text-align:center;padding:5vh 12px}
+#gate>div{max-width:468px;margin:auto;padding:32px;background:linear-gradient(155deg,#30291ff5,#101319fa);border:1px solid #b6965e;outline:1px solid #947046;outline-offset:5px;box-shadow:0 18px 90px #000}
+#gate h1{font:56px cin,serif;margin:4px;color:#ffdd93}
+#gate small{letter-spacing:.42em}
+#gate h2{font:19px cin,serif}
+#gate button,#gate input:not([type=checkbox]){width:100%;margin:4px 0;padding:12px;color:#ffe4ae;border:1px solid #806342;background:#141616;font:16px Georgia}
+#gate button{cursor:pointer;background:linear-gradient(#493a28,#211b18)}
+#gate button:hover,#gate button:focus{border-color:#ffe098;background:#654126}
+#gate footer{display:flex;align-items:center;justify-content:space-between}
+#gate #song{width:auto}
+#syncState,#rescue{position:fixed;z-index:11000;top:8%;left:50%;transform:translateX(-50%);background:#342314;color:#fff;padding:22px;border:1px solid gold}
+#gate[hidden],#rescue[hidden],#syncState[hidden]{display:none}
