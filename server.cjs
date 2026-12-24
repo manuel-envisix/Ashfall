@@ -35,7 +35,20 @@ const server = http.createServer((req, res) => {
       woff2: "font/woff2",
     }[path.split(".")[1]],
   );
-  fs.createReadStream("public/" + path).pipe(res);
+  const file="public/"+path, size=fs.statSync(file).size;
+  if(path.endsWith(".mp3")){
+    res.setHeader("Accept-Ranges","bytes");
+    const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||"");
+    if(range&&(range[1]||range[2])){
+      const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+      const end=range[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1;
+      if(start>end)return res.writeHead(416,{"Content-Range":"bytes */"+size}).end();
+      res.writeHead(206,{"Content-Range":"bytes "+start+"-"+end+"/"+size,"Content-Length":end-start+1});
+      return fs.createReadStream(file,{start,end}).pipe(res);
+    }
+  }
+  res.setHeader("Content-Length",size);
+  fs.createReadStream(file).pipe(res);
 });
 const roles = require("./roles.json"),
   rooms = new Map();

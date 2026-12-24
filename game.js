@@ -18,7 +18,7 @@ import {
 } from "./items";
 import { begin, onKill, levelCap, missions, chapter, chapterNames } from "./kampagne";
 import { journey } from "./reise";
-import { setWorkshop, reduceLoad, obstructed, blocks, quality, portrait, marketStand } from "./world";
+import { flat, setWorkshop, reduceLoad, obstructed, blocks, quality, portrait, marketStand } from "./world";
 import * as T from "three";
 import {
   scene,
@@ -2285,6 +2285,28 @@ function atlasPanel(p, add, btn) {
   });
   paint();
 }
+const mapScale=()=>max(12,min(32,innerHeight/36,innerWidth/42));
+function drawFlat(){
+ const c=canvas.getContext("2d"),scale=mapScale();
+ c.fillStyle="#594d31";c.fillRect(0,0,canvas.width,canvas.height);
+ c.save();c.translate(innerWidth/2,innerHeight/2);c.scale(scale/5.7,scale/5.7);
+ c.translate(-150,-150);map(c);c.restore();
+ c.font="bold 15px Georgia";c.textAlign="center";c.lineWidth=4;c.strokeStyle="#16120d";
+ const caption=(obj,label,color)=>{
+   const x=innerWidth/2+(obj.position.x-self.position.x)*scale;
+   const y=innerHeight/2+(obj.position.z-self.position.z-1.6)*scale;
+   c.fillStyle=color;c.strokeText(label,x,y);c.fillText(label,x,y);
+ };
+ if(!zone){
+   caption(warden,"Elric","#ffe29b");
+   for(const g of [...guides,...merchants])caption(g.actor,g.name,"#ffe29b");
+ }
+ enemies.forEach((obj,i)=>{if(obj.visible)caption(obj,mobName(i)+" · "+obj.hp,obj===target?"white":"#ffb69e")});
+ if(zone&&warning.visible){
+  c.strokeStyle="#ff5d49";c.beginPath();
+  c.arc(innerWidth/2+(warning.position.x-self.position.x)*scale,innerHeight/2+(warning.position.z-self.position.z)*scale,3*scale,0,2*PI);c.stroke();
+ }
+}
 function map(c, full = false) {
   let size = full ? 3.8 : 5.7,
     x = full ? 0 : self.position.x,
@@ -2621,9 +2643,8 @@ function panel(i) {
         window.leaveGame();
       },
     );
-    btn("Musik · "+(localStorage.music==="off"?"Aus":"An"),()=>{
-      $("song").click();refresh();
-    });
+    btn($("song").textContent,()=>$("song").click());
+    p.lastElementChild.id="gameMusic";
     btn("Effekte · " + (volume ? "An" : "Aus"), () => {
       volume = !volume;
       localStorage.sound = volume ? "on" : "off";
@@ -3236,6 +3257,17 @@ canvas.onpointerup = (e) => {
   if (!drag) return;
   drag = e.buttons;
   if (hypot(e.clientX - downX, e.clientY - downY) > 5) return;
+  if(flat){
+    const x=self.position.x+(e.clientX-innerWidth/2)/mapScale();
+    const z=self.position.z+(e.clientY-innerHeight/2)/mapScale();
+    const distance=o=>hypot(o.position.x-x,o.position.z-z);
+    const objects=[...enemies.filter(o=>o.visible),...drops.filter(d=>d.area===zone),
+      ...(zone?[]:[warden,...guides.map(g=>g.actor),...merchants.map(m=>m.actor)])];
+    const hit=objects.sort((a,b)=>distance(a)-distance(b))[0];
+    if(hit&&distance(hit)<1.6)return interact(hit,e);
+    if(e.button===2)return talk();
+    return select(null);
+  }
   let r = new T.Raycaster();
   r.setFromCamera(
     {
@@ -3279,6 +3311,9 @@ canvas.onpointerup = (e) => {
   if (!hits.length) return select(null);
   let o = hits[0].object;
   while (o.parent !== scene) o = o.parent;
+  interact(o,e);
+};
+function interact(o,e){
   if (drops.includes(o)) {
     plunder(o);
     if (e.shiftKey && e.button === 2 && active === 15)
@@ -3633,16 +3668,18 @@ function frame(ms) {
     hp = min(maxHP(), hp + dt * 4);
   bar("hp", hp, maxHP());
   bar("mana", mp, 100);
-  if(!state.creating)draw(now);
+  if(flat)drawFlat();else if(!state.creating)draw(now);
   if(!$("gate").hidden)window.readyFrame();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-if(state.creating)window.readyFrame();
+window.loadStage?.(state.creating?"Charakterauswahl":"Erstes Bild");
 if(state.creating)builder(state,roles,self,portrait,()=>{
   hp=maxHP();loadout();update();notify("Willkommen am Rabenpass, "+state.name);
 },icon);
+if(state.creating)window.readyFrame();
+if(flat)log("Kartenmodus · W vorwärts, A/D drehen, F interagieren.");
 if (sessionStorage.create) {
   sessionStorage.removeItem("create");
   if(!story)panel(9);

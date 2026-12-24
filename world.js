@@ -5,13 +5,26 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(54, 1, 0.08, 310),
-  renderer = new T.WebGLRenderer({ antialias: false });
+  renderer = createRenderer();
+function createRenderer(){
+ window.loadStage?.("Grafik wird vorbereitet");
+ if(sessionStorage.flat!=="1"){
+  try{return new T.WebGLRenderer({antialias:false})}
+  catch(error){console.warn("WebGL 2 nicht verfügbar",error)}
+ }
+ document.body.classList.add("flat");
+ return {domElement:document.createElement("canvas"),shadowMap:{},getContext:()=>null,
+   setPixelRatio(){},setSize(w,h){this.domElement.width=w;this.domElement.height=h},
+   render(){}};
+}
+export const flat=!renderer.isWebGLRenderer;
+window.loadStage?.(flat?"2D-Karte wird vorbereitet":"Rabenpass wird aufgebaut");
 document.body.prepend(renderer.domElement);
 export const canvas = renderer.domElement;
 export const blocks = localStorage.landscape === "blocks";
 const gl = renderer.getContext(),
-  info = gl.getExtension("WEBGL_debug_renderer_info"),
-  low = localStorage.quality==="Performance" ||
+  info = gl?.getExtension("WEBGL_debug_renderer_info"),
+  low = flat || localStorage.quality==="Performance" ||
     info &&
     /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
 export function quality(next) {
@@ -1709,6 +1722,15 @@ paperScene.add(keyLight, new T.HemisphereLight(0xfffaff, 0x9b8392, 2));
 let sheetTarget;
 export function portrait(hero, canvas, angle) {
   const { width: w, height: h } = canvas;
+  if(flat){
+    const c=canvas.getContext("2d");
+    c.clearRect(0,0,w,h);
+    c.textAlign="center";c.fillStyle="#dfbd79";c.font="100px Georgia";
+    c.fillText("⚔",w/2,h/2);
+    c.font="22px Georgia";c.fillText("Kartenmodus · 2D",w/2,h/2+62);
+    c.font="16px Georgia";c.fillText("3D-Vorschau deaktiviert",w/2,h/2+96);
+    return;
+  }
   if (!sheetTarget) {
     sheetTarget = new T.WebGLRenderTarget(w, h, { samples: 0 });
     sheetTarget.texture.colorSpace = T.SRGBColorSpace;

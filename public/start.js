@@ -1,15 +1,35 @@
 (()=>{
 const $=id=>document.getElementById(id);
 document.addEventListener('contextmenu',e=>e.preventDefault(),true);
-const music=new Audio();music.loop=true;music.volume=.23;
-window.musik=()=>{
- if(localStorage.music==='off')music.pause();
- else {if(!music.src)music.src='rabenpass.mp3';music.play().catch(()=>{})}
- $('song').textContent='♫ Musik · '+(localStorage.music==='off'?'Aus':'An');
+const music=document.createElement('audio');
+music.loop=true;music.preload='none';music.volume=.8;
+music.src='rabenpass.mp3';document.body.append(music);
+let waiting=false;
+function status(label){
+ $('song').textContent='♫ '+label;
+ const button=$('gameMusic');if(button)button.textContent=$('song').textContent;
+}
+function stopped(){status(localStorage.music==='off'?'Musik · Aus':'Musik starten')}
+stopped();
+music.onplaying=()=>status('Musik · läuft');
+music.onpause=stopped;
+music.onerror=()=>status('Audiofehler · erneut starten');
+function listen(){
+ if(waiting||!music.paused||localStorage.music==='off')return;
+ waiting=true;status('Musik lädt …');
+ if(music.error)music.load();
+ music.play().catch(()=>status(music.error?'Audiofehler · erneut starten':'Musik starten')).finally(()=>waiting=false);
+}
+$('song').onclick=()=>{
+ if(!music.paused){localStorage.music='off';music.pause();stopped()}
+ else{localStorage.music='on';listen()}
 };
-$('song').onclick=()=>{localStorage.music=localStorage.music==='off'?'on':'off';musik()};
-document.addEventListener('pointerdown',()=>musik(),{once:true});
-if(localStorage.music==='off')musik();
+function activate(e){
+ if(e.target.closest?.('#song,#gameMusic'))return;
+ listen();
+}
+document.addEventListener('click',activate,true);
+document.addEventListener('keydown',activate,true);
 let account='',slots=[],playing=false,pending,writing,revision=0,previous='';
 const key=i=>'ashfall'+(i||'');
 async function api(url,body={}){
@@ -48,16 +68,22 @@ $('entry').onsubmit=async e=>{
   $('pass').value='';sessionStorage.login=key||'cookie';await list();
  }catch(e){error(e)}
 };
+$('flatMode').checked=sessionStorage.flat==='1';
+$('flatMode').onchange=()=>sessionStorage.flat=$('flatMode').checked?'1':'0';
+window.loadStage=label=>{stage=label;$('feedback').textContent=label+' …'};
 $('safe').checked=localStorage.quality==='Performance';
 $('safe').onchange=()=>localStorage.quality=$('safe').checked?'Performance':'Auto';
-function fail(){
- if(!playing)return;
+let watchdog,stage='Spielcode';
+function fail(reason){
+ if(!playing||$('gate').hidden)return;
+ clearTimeout(watchdog);
  $('rescue').hidden=false;
+ $('issue').textContent=stage+' · '+String(reason||'Unbekannter Fehler').slice(0,200);
 }
 $('retry').onclick=()=>{localStorage.quality='Performance';location.reload()};
-window.addEventListener('error',fail);
-window.addEventListener('unhandledrejection',fail);
-let watchdog;
+$('flat').onclick=()=>{sessionStorage.flat='1';location.reload()};
+window.addEventListener('error',e=>fail(e.message));
+window.addEventListener('unhandledrejection',e=>fail(e.reason?.message));
 window.readyFrame=()=>{
  clearTimeout(watchdog);$('rescue').hidden=true;$('gate').hidden=true;
 };
@@ -66,9 +92,12 @@ function start(i,raw,rev){
  playing=true;revision=rev;sessionStorage.slot=i;
  window.initialHero=raw||null;
  $('choice').hidden=true;$('entry').hidden=true;$('tools').hidden=true;
- $('feedback').textContent='Der Rabenpass wird geladen …';
- watchdog=setTimeout(fail,25000);
- const src=document.createElement('script');src.src='game.js';src.onerror=fail;document.body.append(src);
+ $('feedback').textContent='Spielcode wird geladen …';
+ watchdog=setTimeout(()=>fail('Laden dauert länger als erwartet. Du kannst weiter warten.'),45000);
+ const src=document.createElement('script');src.src='game.js';
+ src.onerror=()=>fail('game.js nicht geladen. Verbindung oder Testzugang prüfen.');
+ src.onload=()=>{if(!$('gate').hidden&&!$('rescue').hidden)return;stage='Spielwelt'};
+ document.body.append(src);
 }
 function flush(){
  if(writing||!pending)return writing;
