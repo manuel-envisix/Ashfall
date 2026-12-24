@@ -45,7 +45,7 @@ $('entry').onsubmit=async e=>{
  e.preventDefault();
  try{
   const {key}=await api(e.submitter.value,{name:$('user').value.toLowerCase(),password:$('pass').value});
-  $('pass').value='';sessionStorage.login=key;await list();
+  $('pass').value='';sessionStorage.login=key||'cookie';await list();
  }catch(e){error(e)}
 };
 $('safe').checked=localStorage.quality==='Performance';

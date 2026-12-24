@@ -1,6 +1,6 @@
 # Ashfall – Die achte Marke
 
-Beim Start ein Konto erstellen oder „Lokale Charaktere“ wählen. Über Esc kommst du zurück zur Auswahl. Musik und Effekte sind getrennt schaltbar. Bei Grafikproblemen vor dem Start „Reduzierte Grafik“ aktivieren. Für den geschlossenen Test siehe [Pre-Release](PRE-RELEASE.md).
+Beim Start ein Konto erstellen oder „Lokale Charaktere“ wählen. Über Esc kommst du zurück zur Auswahl. Musik und Effekte sind getrennt schaltbar. Bei Grafikproblemen vor dem Start „Reduzierte Grafik“ aktivieren. Für den geschlossenen Test siehe [Pre-Release](DEPLOY.md).
 
 Im Chor führen türkisfarbene Kreise zu vier Handrädern. Mit F kann die Gruppe einmal je Kammer die Wachen verlangsamen, Veyr unterbrechen, die Zwillinge blockieren oder die Gruppe heilen. Umschalt + F leert alle persönlichen Truhen in Reichweite. Unter Esc lässt sich das Sammeln beim Öffnen einer Truhe dauerhaft einschalten.
 

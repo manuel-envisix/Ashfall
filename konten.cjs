@@ -4,6 +4,10 @@ const derive=require('node:util').promisify(scrypt);
 const db=new DatabaseSync(process.env.ASHFALL_DB||'ashfall.sqlite');
 db.exec(`CREATE TABLE IF NOT EXISTS accounts(name TEXT PRIMARY KEY,salt TEXT,secret BLOB);
 CREATE TABLE IF NOT EXISTS saves(owner TEXT,slot INTEGER,rev INTEGER,data TEXT,PRIMARY KEY(owner,slot));`);
+const secure=!!process.env.PUBLIC_ORIGIN;
+function cookie(res,value){
+ res.setHeader("Set-Cookie","__Host-ashfall="+value+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+(value?86400:0));
+}
 const sessions=new Map(), limits=new Map();
 const token=()=>randomBytes(32).toString('hex');
 setInterval(()=>{
@@ -30,12 +34,12 @@ module.exports=async(req,res)=>{
    if(req.url==='/register'){
     if(!db.prepare('INSERT OR IGNORE INTO accounts VALUES(?,?,?)').run(name,salt,secret).changes)return reply(409);
    }else if(!user||!timingSafeEqual(secret,user.secret))return reply(401);
-   const key=token();sessions.set(key,{name,until:Date.now()+86400000});return reply(200,{key});
+   const key=token();sessions.set(key,{name,until:Date.now()+86400000});if(secure)cookie(res,key);return reply(200,secure?{cookie:true}:{key});
   }
-  const key=req.headers['x-ashfall'];
+  const key=secure?/(?:^|; *)__Host-ashfall=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1]:req.headers['x-ashfall'];
   const session=sessions.get(key);
   if(!session||session.until<Date.now())return reply(401);
-  if(req.url==='/logout'){sessions.delete(key);return reply(200)}
+  if(req.url==='/logout'){sessions.delete(key);if(secure)cookie(res,"");return reply(200)}
   if(req.url==='/slots')return reply(200,{name:session.name,slots:db.prepare('SELECT slot,data,rev FROM saves WHERE owner=?').all(session.name)});
   if(req.url!=='/save'||!Number.isInteger(slot)||slot<0||slot>=5||!Number.isSafeInteger(rev)||!data||typeof data.name!=='string')return reply(400);
   const changes=rev===0?

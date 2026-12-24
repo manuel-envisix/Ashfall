@@ -1,29 +1,27 @@
+name: ashfall
 services:
   spiel:
     build: .
     restart: unless-stopped
+    mem_limit: 768m
     environment:
       PUBLIC_ORIGIN: https://ashfall.envisix.at
+      TEST_PASSWORD: ${TEST_PASSWORD:?TEST_PASSWORD fehlt}
     volumes:
       - saves:/data
-    ports:
-      - "127.0.0.1:3180:3000"
-    security_opt:
-      - no-new-privileges:true
+    security_opt: [no-new-privileges:true]
     read_only: true
-    tmpfs:
-      - /tmp
-  tunnel:
-    profiles: [tunnel]
+    tmpfs: [/tmp]
+  cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
+    mem_limit: 256m
     depends_on:
       spiel:
         condition: service_healthy
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
-    security_opt:
-      - no-new-privileges:true
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN fehlt}
+    security_opt: [no-new-privileges:true]
 volumes:
   saves:

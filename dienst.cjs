@@ -11,11 +11,15 @@ var __commonJS = (cb, mod) => function __require() {
 var require_konten = __commonJS({
   "konten.cjs"(exports2, module2) {
     var { DatabaseSync } = require("node:sqlite");
-    var { randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
+    var { randomBytes, scrypt, timingSafeEqual: timingSafeEqual2 } = require("node:crypto");
     var derive = require("node:util").promisify(scrypt);
     var db = new DatabaseSync(process.env.ASHFALL_DB || "ashfall.sqlite");
     db.exec(`CREATE TABLE IF NOT EXISTS accounts(name TEXT PRIMARY KEY,salt TEXT,secret BLOB);
 CREATE TABLE IF NOT EXISTS saves(owner TEXT,slot INTEGER,rev INTEGER,data TEXT,PRIMARY KEY(owner,slot));`);
+    var secure = !!process.env.PUBLIC_ORIGIN;
+    function cookie(res, value) {
+      res.setHeader("Set-Cookie", "__Host-ashfall=" + value + "; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=" + (value ? 86400 : 0));
+    }
     var sessions = /* @__PURE__ */ new Map();
     var limits = /* @__PURE__ */ new Map();
     var token = () => randomBytes(32).toString("hex");
@@ -51,16 +55,18 @@ CREATE TABLE IF NOT EXISTS saves(owner TEXT,slot INTEGER,rev INTEGER,data TEXT,P
           }
           if (req.url === "/register") {
             if (!db.prepare("INSERT OR IGNORE INTO accounts VALUES(?,?,?)").run(name, salt, secret).changes) return reply(409);
-          } else if (!user || !timingSafeEqual(secret, user.secret)) return reply(401);
+          } else if (!user || !timingSafeEqual2(secret, user.secret)) return reply(401);
           const key2 = token();
           sessions.set(key2, { name, until: Date.now() + 864e5 });
-          return reply(200, { key: key2 });
+          if (secure) cookie(res, key2);
+          return reply(200, secure ? { cookie: true } : { key: key2 });
         }
-        const key = req.headers["x-ashfall"];
+        const key = secure ? /(?:^|; *)__Host-ashfall=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || "")?.[1] : req.headers["x-ashfall"];
         const session = sessions.get(key);
         if (!session || session.until < Date.now()) return reply(401);
         if (req.url === "/logout") {
           sessions.delete(key);
+          if (secure) cookie(res, "");
           return reply(200);
         }
         if (req.url === "/slots") return reply(200, { name: session.name, slots: db.prepare("SELECT slot,data,rev FROM saves WHERE owner=?").all(session.name) });
@@ -86,9 +92,9 @@ var require_kammern = __commonJS({
   }
 });
 
-// node_modules/ws/lib/constants.js
+// ../../node_modules/ws/lib/constants.js
 var require_constants = __commonJS({
-  "node_modules/ws/lib/constants.js"(exports2, module2) {
+  "../../node_modules/ws/lib/constants.js"(exports2, module2) {
     "use strict";
     var BINARY_TYPES = ["nodebuffer", "arraybuffer", "fragments"];
     var hasBlob = typeof Blob !== "undefined";
@@ -109,9 +115,9 @@ var require_constants = __commonJS({
   }
 });
 
-// node_modules/ws/lib/buffer-util.js
+// ../../node_modules/ws/lib/buffer-util.js
 var require_buffer_util = __commonJS({
-  "node_modules/ws/lib/buffer-util.js"(exports2, module2) {
+  "../../node_modules/ws/lib/buffer-util.js"(exports2, module2) {
     "use strict";
     var { websocketMask, websocketUnmask } = require("http");
     var {
@@ -219,9 +225,9 @@ var require_buffer_util = __commonJS({
   }
 });
 
-// node_modules/ws/lib/limiter.js
+// ../../node_modules/ws/lib/limiter.js
 var require_limiter = __commonJS({
-  "node_modules/ws/lib/limiter.js"(exports2, module2) {
+  "../../node_modules/ws/lib/limiter.js"(exports2, module2) {
     "use strict";
     var kDone = /* @__PURE__ */ Symbol("kDone");
     var kRun = /* @__PURE__ */ Symbol("kRun");
@@ -269,9 +275,9 @@ var require_limiter = __commonJS({
   }
 });
 
-// node_modules/ws/lib/permessage-deflate.js
+// ../../node_modules/ws/lib/permessage-deflate.js
 var require_permessage_deflate = __commonJS({
-  "node_modules/ws/lib/permessage-deflate.js"(exports2, module2) {
+  "../../node_modules/ws/lib/permessage-deflate.js"(exports2, module2) {
     "use strict";
     var zlib = require("zlib");
     var bufferUtil = require_buffer_util();
@@ -657,9 +663,9 @@ var require_permessage_deflate = __commonJS({
   }
 });
 
-// node_modules/ws/lib/validation.js
+// ../../node_modules/ws/lib/validation.js
 var require_validation = __commonJS({
-  "node_modules/ws/lib/validation.js"(exports2, module2) {
+  "../../node_modules/ws/lib/validation.js"(exports2, module2) {
     "use strict";
     var { isUtf8 } = require("buffer");
     var { hasBlob } = require_constants();
@@ -858,9 +864,9 @@ var require_validation = __commonJS({
   }
 });
 
-// node_modules/ws/lib/receiver.js
+// ../../node_modules/ws/lib/receiver.js
 var require_receiver = __commonJS({
-  "node_modules/ws/lib/receiver.js"(exports2, module2) {
+  "../../node_modules/ws/lib/receiver.js"(exports2, module2) {
     "use strict";
     var { Writable } = require("stream");
     var PerMessageDeflate = require_permessage_deflate();
@@ -1527,9 +1533,9 @@ var require_receiver = __commonJS({
   }
 });
 
-// node_modules/ws/lib/sender.js
+// ../../node_modules/ws/lib/sender.js
 var require_sender = __commonJS({
-  "node_modules/ws/lib/sender.js"(exports2, module2) {
+  "../../node_modules/ws/lib/sender.js"(exports2, module2) {
     "use strict";
     var { Duplex } = require("stream");
     var { randomFillSync } = require("crypto");
@@ -2023,9 +2029,9 @@ var require_sender = __commonJS({
   }
 });
 
-// node_modules/ws/lib/event-target.js
+// ../../node_modules/ws/lib/event-target.js
 var require_event_target = __commonJS({
-  "node_modules/ws/lib/event-target.js"(exports2, module2) {
+  "../../node_modules/ws/lib/event-target.js"(exports2, module2) {
     "use strict";
     var { kForOnEventAttribute, kListener } = require_constants();
     var kCode = /* @__PURE__ */ Symbol("kCode");
@@ -2252,9 +2258,9 @@ var require_event_target = __commonJS({
   }
 });
 
-// node_modules/ws/lib/extension.js
+// ../../node_modules/ws/lib/extension.js
 var require_extension = __commonJS({
-  "node_modules/ws/lib/extension.js"(exports2, module2) {
+  "../../node_modules/ws/lib/extension.js"(exports2, module2) {
     "use strict";
     var { tokenChars } = require_validation();
     function push(dest, name, elem) {
@@ -2405,9 +2411,9 @@ var require_extension = __commonJS({
   }
 });
 
-// node_modules/ws/lib/websocket.js
+// ../../node_modules/ws/lib/websocket.js
 var require_websocket = __commonJS({
-  "node_modules/ws/lib/websocket.js"(exports2, module2) {
+  "../../node_modules/ws/lib/websocket.js"(exports2, module2) {
     "use strict";
     var EventEmitter = require("events");
     var https = require("https");
@@ -3357,9 +3363,9 @@ var require_websocket = __commonJS({
   }
 });
 
-// node_modules/ws/lib/stream.js
+// ../../node_modules/ws/lib/stream.js
 var require_stream = __commonJS({
-  "node_modules/ws/lib/stream.js"(exports2, module2) {
+  "../../node_modules/ws/lib/stream.js"(exports2, module2) {
     "use strict";
     var WebSocket = require_websocket();
     var { Duplex } = require("stream");
@@ -3455,9 +3461,9 @@ var require_stream = __commonJS({
   }
 });
 
-// node_modules/ws/lib/subprotocol.js
+// ../../node_modules/ws/lib/subprotocol.js
 var require_subprotocol = __commonJS({
-  "node_modules/ws/lib/subprotocol.js"(exports2, module2) {
+  "../../node_modules/ws/lib/subprotocol.js"(exports2, module2) {
     "use strict";
     var { tokenChars } = require_validation();
     function parse(header) {
@@ -3500,9 +3506,9 @@ var require_subprotocol = __commonJS({
   }
 });
 
-// node_modules/ws/lib/websocket-server.js
+// ../../node_modules/ws/lib/websocket-server.js
 var require_websocket_server = __commonJS({
-  "node_modules/ws/lib/websocket-server.js"(exports2, module2) {
+  "../../node_modules/ws/lib/websocket-server.js"(exports2, module2) {
     "use strict";
     var EventEmitter = require("events");
     var http2 = require("http");
@@ -3908,9 +3914,9 @@ var require_websocket_server = __commonJS({
   }
 });
 
-// node_modules/ws/index.js
+// ../../node_modules/ws/index.js
 var require_ws = __commonJS({
-  "node_modules/ws/index.js"(exports2, module2) {
+  "../../node_modules/ws/index.js"(exports2, module2) {
     "use strict";
     var createWebSocketStream = require_stream();
     var extension = require_extension();
@@ -4007,7 +4013,20 @@ var chambers = require_kammern();
 var http = require("http");
 var fs = require("fs");
 var { WebSocketServer } = require_ws();
+var { timingSafeEqual } = require("node:crypto");
+var { PUBLIC_ORIGIN, TEST_PASSWORD } = process.env;
+if (PUBLIC_ORIGIN && (!TEST_PASSWORD || TEST_PASSWORD.length < 16)) throw Error("TEST_PASSWORD braucht mindestens 16 Zeichen");
+var expected = Buffer.from("Basic " + Buffer.from("tester:" + TEST_PASSWORD).toString("base64"));
+function allowed(req) {
+  if (!PUBLIC_ORIGIN) return true;
+  const actual = Buffer.from(req.headers.authorization || "");
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
 var server = http.createServer((req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (req.method === "GET" && req.url === "/healthz") return res.writeHead(200).end("ok");
+  if (!allowed(req)) return res.writeHead(401, { "WWW-Authenticate": 'Basic realm="Ashfall", charset="UTF-8"' }).end();
+  if (req.method === "POST" && PUBLIC_ORIGIN && req.headers.origin !== PUBLIC_ORIGIN) return res.writeHead(403).end();
   if (req.method === "POST") return accounts(req, res);
   let path = req.url.split("?")[0].slice(1) || "index.html";
   if (!/^[a-z0-9]+\.(html|js|css|woff2|mp3|webp)$/.test(path) || !fs.existsSync("public/" + path))
@@ -4202,7 +4221,7 @@ function strike(r, p, m, n, skill, w) {
     }
   }
 }
-new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({ origin }) => !process.env.PUBLIC_ORIGIN || origin === process.env.PUBLIC_ORIGIN }).on("connection", (w) => {
+new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({ origin, req }) => allowed(req) && (!PUBLIC_ORIGIN || origin === PUBLIC_ORIGIN) }).on("connection", (w) => {
   let p = {
     id: ++seq,
     x: 0,

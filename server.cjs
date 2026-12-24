@@ -3,7 +3,20 @@ const chambers=require("./kammern.json");
 const http = require("http"),
   fs = require("fs"),
   { WebSocketServer } = require("ws");
+const {timingSafeEqual}=require("node:crypto");
+const {PUBLIC_ORIGIN,TEST_PASSWORD}=process.env;
+if(PUBLIC_ORIGIN && (!TEST_PASSWORD||TEST_PASSWORD.length<16))throw Error("TEST_PASSWORD braucht mindestens 16 Zeichen");
+const expected=Buffer.from("Basic "+Buffer.from("tester:"+TEST_PASSWORD).toString("base64"));
+function allowed(req){
+ if(!PUBLIC_ORIGIN)return true;
+ const actual=Buffer.from(req.headers.authorization||"");
+ return actual.length===expected.length&&timingSafeEqual(actual,expected);
+}
 const server = http.createServer((req, res) => {
+  res.setHeader("Cache-Control","private, no-store");
+  if(req.method==="GET"&&req.url==="/healthz")return res.writeHead(200).end("ok");
+  if(!allowed(req))return res.writeHead(401,{"WWW-Authenticate":'Basic realm="Ashfall", charset="UTF-8"'}).end();
+  if(req.method==="POST"&&PUBLIC_ORIGIN&&req.headers.origin!==PUBLIC_ORIGIN)return res.writeHead(403).end();
   if(req.method==="POST")return accounts(req,res);
   let path = req.url.split("?")[0].slice(1) || "index.html";
   if (
@@ -221,7 +234,7 @@ function strike(r, p, m, n, skill, w) {
     }
   }
 }
-new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({origin})=>!process.env.PUBLIC_ORIGIN||origin===process.env.PUBLIC_ORIGIN }).on("connection", (w) => {
+new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({origin,req})=>allowed(req)&&(!PUBLIC_ORIGIN||origin===PUBLIC_ORIGIN) }).on("connection", (w) => {
   let p = {
       id: ++seq,
       x: 0,

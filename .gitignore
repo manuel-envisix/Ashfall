@@ -19,3 +19,5 @@ Planung/Bildfreigabe/Ashfall_Bildband.pdf
 
 .env
 .env.*
+
+!.env.example
