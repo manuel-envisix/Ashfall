@@ -24,14 +24,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.waitForTimeout(1000);
  assert(await p.evaluate(()=>!localStorage.ashfall&&document.dispatchEvent(new MouseEvent("contextmenu",{cancelable:true}))===false));
  await p.evaluate(()=>document.querySelector('body>canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
- await p.click('#lost button');
+ await p.waitForFunction(()=>document.body.classList.contains('cpu'));await p.waitForFunction(()=>document.querySelector('body>canvas:last-of-type').getContext('2d').frame?.width);await p.reload();
  console.log("Neustart");
  await p.waitForSelector('#roster button');assert.match(await p.innerText('#roster'),/Falko/);
  await p.click('#back');await p.waitForSelector('#entry');
  await enter('login');assert.match(await p.innerText('#roster'),/Falko/);
  await p.click('#roster button');await p.waitForSelector('#gate',{state:'hidden'});
  await p.waitForTimeout(1000);
- assert(await p.evaluate(()=>window.drawn));
+ assert(await p.evaluate(()=>document.body.classList.contains('cpu')));
  await p.screenshot({path:'Leistung.jpg',timeout:90000});
  assert.deepEqual(errors,[]);console.log('Anmeldung, Konto, Kontextverlust und Wiedereinstieg OK');
  }finally{await b.close()}

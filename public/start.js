@@ -34,7 +34,7 @@ let account='',slots=[],playing=false,pending,writing,revision=0,previous='';
 const key=i=>'ashfall'+(i||'');
 async function api(url,body={}){
  const res=await fetch('/'+url,{method:'POST',headers:{'Content-Type':'application/json','X-Ashfall':sessionStorage.login||''},body:JSON.stringify(body),keepalive:true});
- if(!res.ok)throw Error(({401:'Anmeldung ungültig oder abgelaufen.',409:'Name bereits vergeben oder Spielstand in anderem Fenster geändert.',429:'Zu viele Anfragen. Bitte kurz warten.'})[res.status]||'Server nicht erreichbar.');
+ if(!res.ok)throw Error(({401:'Spielkonto und persönliches Passwort prüfen. Der Browser-Zugang „tester“ ist separat.',409:'Name bereits vergeben oder Spielstand in anderem Fenster geändert.',429:'Zu viele Anfragen. Bitte kurz warten.'})[res.status]||'Server nicht erreichbar.');
  return res.json();
 }
 function error(e){$('feedback').textContent=e.message}
@@ -68,8 +68,8 @@ $('entry').onsubmit=async e=>{
   $('pass').value='';sessionStorage.login=key||'cookie';await list();
  }catch(e){error(e)}
 };
-$('flatMode').checked=sessionStorage.flat==='1';
-$('flatMode').onchange=()=>sessionStorage.flat=$('flatMode').checked?'1':'0';
+$('cpuMode').checked=sessionStorage.cpu==='1';
+$('cpuMode').onchange=()=>sessionStorage.cpu=$('cpuMode').checked?'1':'0';
 window.loadStage=label=>{stage=label;$('feedback').textContent=label+' …'};
 $('safe').checked=localStorage.quality==='Performance';
 $('safe').onchange=()=>localStorage.quality=$('safe').checked?'Performance':'Auto';
@@ -81,7 +81,7 @@ function fail(reason){
  $('issue').textContent=stage+' · '+String(reason||'Unbekannter Fehler').slice(0,200);
 }
 $('retry').onclick=()=>{localStorage.quality='Performance';location.reload()};
-$('flat').onclick=()=>{sessionStorage.flat='1';location.reload()};
+$('cpu').onclick=()=>{sessionStorage.cpu='1';location.reload()};
 window.addEventListener('error',e=>fail(e.message));
 window.addEventListener('unhandledrejection',e=>fail(e.reason?.message));
 window.readyFrame=()=>{

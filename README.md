@@ -1,6 +1,6 @@
 # Ashfall – Die achte Marke
 
-Beim Start ein Konto erstellen oder „Lokale Charaktere“ wählen. Über Esc kommst du zurück zur Auswahl. Musik und Effekte sind getrennt schaltbar. Bei Grafikproblemen vor dem Start „Reduzierte Grafik“ aktivieren. Für den geschlossenen Test siehe [Pre-Release](DEPLOY.md).
+Beim Start ein Konto erstellen oder „Lokale Charaktere“ wählen. Über Esc kommst du zurück zur Auswahl. Musik und Effekte sind getrennt schaltbar. „Reduzierte Grafik“ senkt den Aufwand für WebGL 2. Wer Probleme mit dem Grafiktreiber hat, kann „CPU-3D“ wählen. Diese Variante zeichnet vereinfachte Gebäude, Figuren und Gelände mit einer eigenen perspektivischen Dreiecksberechnung. Bei fehlendem WebGL 2 oder Verlust des Grafikkontexts übernimmt CPU-3D automatisch. Esc zeigt den aktiven Modus an. Über die Charakterauswahl lässt sich WebGL erneut versuchen. Für den geschlossenen Test siehe [Pre-Release](DEPLOY.md).
 
 Im Chor führen türkisfarbene Kreise zu vier Handrädern. Mit F kann die Gruppe einmal je Kammer die Wachen verlangsamen, Veyr unterbrechen, die Zwillinge blockieren oder die Gruppe heilen. Umschalt + F leert alle persönlichen Truhen in Reichweite. Unter Esc lässt sich das Sammeln beim Öffnen einer Truhe dauerhaft einschalten.
 

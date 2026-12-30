@@ -1,30 +1,32 @@
+import {paper} from "./software";
 import {resident,portraitClone} from "./figuren";
 import {constructPass, flagHeight, pondOffset, solid} from "./pass";
 export {setWorkshop} from "./pass";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+export let reason="";
 export const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(54, 1, 0.08, 310),
   renderer = createRenderer();
 function createRenderer(){
  window.loadStage?.("Grafik wird vorbereitet");
- if(sessionStorage.flat!=="1"){
+ if(sessionStorage.cpu!=="1"){
   try{return new T.WebGLRenderer({antialias:false})}
-  catch(error){console.warn("WebGL 2 nicht verfügbar",error)}
+  catch(error){reason=error.message;console.warn("WebGL 2 nicht verfügbar",error)}
  }
- document.body.classList.add("flat");
+ document.body.classList.add("cpu");
  return {domElement:document.createElement("canvas"),shadowMap:{},getContext:()=>null,
    setPixelRatio(){},setSize(w,h){this.domElement.width=w;this.domElement.height=h},
    render(){}};
 }
-export const flat=!renderer.isWebGLRenderer;
-window.loadStage?.(flat?"2D-Karte wird vorbereitet":"Rabenpass wird aufgebaut");
+export let cpu=!renderer.isWebGLRenderer;
+window.loadStage?.(cpu?"CPU-3D wird vorbereitet":"Rabenpass wird aufgebaut");
 document.body.prepend(renderer.domElement);
 export const canvas = renderer.domElement;
 export const blocks = localStorage.landscape === "blocks";
 const gl = renderer.getContext(),
   info = gl?.getExtension("WEBGL_debug_renderer_info"),
-  low = flat || localStorage.quality==="Performance" ||
+  low = cpu || (info && /Intel.*(?:HD|UHD) Graphics (?:6|5)/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) || localStorage.quality==="Performance" ||
     info &&
     /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
 export function quality(next) {
@@ -46,9 +48,16 @@ export function reduceLoad(){
  renderer.shadowMap.enabled=false;
  size();
 }
+export let surfaceCanvas=canvas;
 function size() {
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
+  if(cpu){
+    const scale=Math.min(1,Math.sqrt(295000/(innerWidth*innerHeight)));
+    surfaceCanvas.width=Math.round(innerWidth*scale);surfaceCanvas.height=Math.round(innerHeight*scale);
+    surfaceCanvas.style.width=innerWidth+"px";surfaceCanvas.style.height=innerHeight+"px";
+    return;
+  }
 
   renderer.setPixelRatio(
     {
@@ -63,14 +72,17 @@ size();
 window.addEventListener("resize", size);
 canvas.addEventListener("webglcontextlost",event=>{
  event.preventDefault();
- if(document.getElementById("lost"))return;
- const overlay=document.createElement("dialog");
- overlay.id="lost";
- overlay.innerHTML="<p>Die Grafikkarte hat die Verbindung verloren.</p><button>Mit reduzierter Grafik neu laden</button>";
- overlay.querySelector("button").onclick=()=>{localStorage.quality="Performance";window.leaveGame()};
- document.body.append(overlay);overlay.showModal();
+ if(cpu)return;
+ cpu=true;
+ reason="WebGL-Verbindung verloren";
+ sessionStorage.cpu="1";
+ document.body.classList.add("cpu");
+ surfaceCanvas=document.createElement("canvas");
+ surfaceCanvas.style.pointerEvents="none";
+ canvas.after(surfaceCanvas);
+ size();
+ window.dispatchEvent(new Event("cpu3d"));
 });
-canvas.addEventListener("webglcontextrestored",()=>{document.getElementById("lost")?.remove();renderer.shadowMap.needsUpdate=true;size()});
 const { sin, cos, abs, max, min, PI } = Math;
 let seed = 123;
 function rand() {
@@ -1722,15 +1734,7 @@ paperScene.add(keyLight, new T.HemisphereLight(0xfffaff, 0x9b8392, 2));
 let sheetTarget;
 export function portrait(hero, canvas, angle) {
   const { width: w, height: h } = canvas;
-  if(flat){
-    const c=canvas.getContext("2d");
-    c.clearRect(0,0,w,h);
-    c.textAlign="center";c.fillStyle="#dfbd79";c.font="100px Georgia";
-    c.fillText("⚔",w/2,h/2);
-    c.font="22px Georgia";c.fillText("Kartenmodus · 2D",w/2,h/2+62);
-    c.font="16px Georgia";c.fillText("3D-Vorschau deaktiviert",w/2,h/2+96);
-    return;
-  }
+  if(cpu)return paper(hero,canvas,angle);
   if (!sheetTarget) {
     sheetTarget = new T.WebGLRenderTarget(w, h, { samples: 0 });
     sheetTarget.texture.colorSpace = T.SRGBColorSpace;

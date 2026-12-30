@@ -1513,4 +1513,3 @@ body.wander #labels .tag:not(.marked):not(.hit) {
 #gate footer{flex-wrap:wrap;gap:8px}
 #rescue{width:min(92vw,580px);overflow-wrap:anywhere}
 #rescue button{padding:10px;border:1px solid #caac68;background:#211a14;margin:4px;color:#ffdf91;cursor:pointer}
-.flat #labels,.flat #shade{display:none}

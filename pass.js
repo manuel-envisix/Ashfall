@@ -9,7 +9,7 @@ export function setWorkshop(flags={}){
   if(flags.wheel&&!state.wheel)needsStroke=true;
   Object.assign(state,flags);
 }
-const homes=[
+export const homes=[
   // x, z, width, length, eaves, angle
   [11,-10,5.6,5.65,5.2,-.8],
   [-11.4,-9,6.1,5,4.05,.8],
